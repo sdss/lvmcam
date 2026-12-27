@@ -22,6 +22,7 @@ from typing import Any
 
 import gi
 import numpy
+from astropy.time import Time
 
 from basecam import BaseCamera, CameraEvent, CameraSystem, ExposureError
 from basecam.mixins import CoolerMixIn, ExposureTypeMixIn, ImageAreaMixIn
@@ -269,8 +270,12 @@ class BlackflyCamera(
         """Close connection to camera."""
 
         if self.cam is not None:
-            self.cam.stop_acquisition()
-            del self.cam
+            try:
+                self.cam.stop_acquisition()
+            except Exception as err:
+                # The camera may have dropped off the network. That must not prevent
+                # releasing it, or it would not be possible to reconnect it.
+                self.logger.warning(f"Failed to stop the acquisition: {err}")
 
         self.cam = None
 
@@ -340,6 +345,20 @@ class BlackflyCamera(
 
         return buf.get_data(), roi
 
+    async def _take_exposure(self, exposure):
+        """Grabs a frame and stores the data in the exposure."""
+
+        data, roi = await self._expose_grabFrame(exposure)
+
+        self.logger.debug(f"{roi} {self.image_area}")
+
+        exposure.data = numpy.ndarray(
+            buffer=data,
+            dtype=numpy.uint16,
+            shape=(self.image_area.ht, self.image_area.wd),
+        )
+        self.temperature = await self.get_temperature()
+
     async def expose(self, *args, **kwargs):
         exposure = await super().expose(*args, **kwargs)
         self.camera_state = "idle"
@@ -362,16 +381,7 @@ class BlackflyCamera(
         # these are in standard X11 coordinates where upper left =(0,0)
         try:
             self.camera_state = "exposing"
-            data, roi = await self._expose_grabFrame(exposure)
-
-            self.logger.debug(f"{roi} {self.image_area}")
-
-            exposure.data = numpy.ndarray(
-                buffer=data,
-                dtype=numpy.uint16,
-                shape=(self.image_area.ht, self.image_area.wd),
-            )
-            self.temperature = await self.get_temperature()
+            await self._take_exposure(exposure)
 
         except Exception as err:
             # Sometimes the camera gets into read-only mode. In those cases
@@ -383,7 +393,8 @@ class BlackflyCamera(
 
             try:
                 await self.reconnect()
-                data, roi = await self._expose_grabFrame(exposure)
+                exposure.obstime = Time.now()  # The original exposure was lost.
+                await self._take_exposure(exposure)
             except Exception as err:
                 raise ExposureError(f"Camera failed to expose with error: {err}")
             finally:
