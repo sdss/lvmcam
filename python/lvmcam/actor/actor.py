@@ -51,7 +51,7 @@ def get_camera_class(config: dict):
     dirname = config.get("dirname", ".")
     basename = config.get("basename", "{camera.name}-{num:04d}.fits")
 
-    header_model = basic_header_model
+    header_model = basic_header_model.copy()  # Do not modify the basecam model.
     header_model.append(CameraCards)
     header_model.append(GenicamCards())
     header_model.append(ScraperParamCards())

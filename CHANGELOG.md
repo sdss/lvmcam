@@ -2,9 +2,25 @@
 
 ## Next release
 
+### 🚀 New
+
+- [#82](https://github.com/sdss/lvmcam/pull/82): Add the `basecam` commands `temperature`, `binning`, and `area`. The temperature and the image area can be read but not set.
+
 ### ✨ Improved
 
-- [#82](https://github.com/sdss/lvmcam/pull/82): Use a version of `basecam` that prepares the images locally before copying them to `/data`, without blocking the actor, and that does not wait 0.5 seconds at the end of each exposure (see [sdss/basecam#46](https://github.com/sdss/basecam/pull/46)).
+- [#82](https://github.com/sdss/lvmcam/pull/82): Use `basecam` 1.0.0, which prepares the images locally before copying them to `/data`, without blocking the actor, and does not wait 0.5 seconds at the end of each exposure (see [sdss/basecam#46](https://github.com/sdss/basecam/pull/46)).
+
+### 🔧 Fixed
+
+- [#82](https://github.com/sdss/lvmcam/pull/82):
+  - Write the image when an exposure is repeated after reconnecting the camera. Previously it failed because the `LMST` could not be calculated.
+  - `gain` without a value does not set the gain of the first camera in the others.
+  - From `basecam` 1.0.0 (see [sdss/basecam#48](https://github.com/sdss/basecam/issues/48)):
+    - `CAMUID` is always a string in the header. Previously it was an integer.
+    - The `RAW` extension includes `CHECKSUM` and `DATASUM`.
+    - Images are written if a header value is NaN or infinite. The value is stored as a string.
+    - The sequence number of the images of each camera is independent.
+    - `status` fails, after reporting the status of the other cameras, if a camera does not respond.
 
 ### ⚙️ Engineering
 

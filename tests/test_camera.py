@@ -84,6 +84,20 @@ async def test_expose_retry_fails(camera, network: Network):
     assert camera.camera_state == "idle"
 
 
+async def test_expose_after_failed_reconnection(camera, network: Network):
+    """A camera that could not be reconnected is tried again in the next exposure."""
+
+    camera.cam.alive = False
+    network.down = True
+    with pytest.raises(ExposureError, match="Camera failed to expose with error"):
+        await camera.expose(0.1)
+    assert camera.connected  # Otherwise the actor rejects the next command.
+
+    network.down = False
+    exposure = await camera.expose(0.1)
+    assert (exposure.data == 7).all()
+
+
 async def test_disconnect_not_responding(camera):
     """A camera that is not on the network can be disconnected."""
 

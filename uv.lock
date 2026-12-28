@@ -1868,13 +1868,17 @@ wheels = [
 
 [[package]]
 name = "sdss-basecam"
-version = "0.8.3a1"
-source = { git = "https://github.com/sdss/basecam?branch=feat%2Ffaster-expose#2f642250f86e3442db5b6af134b40d4c3b5f2056" }
+version = "1.0.0"
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "astropy", version = "6.1.7", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "astropy", version = "7.1.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
     { name = "sdss-clu" },
     { name = "sdsstools" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/8d/e0/d2ffb64deebb373b30235feb51d74f642b74468fa7c294c6687b5f6535b8/sdss_basecam-1.0.0.tar.gz", hash = "sha256:c9bcb875fa2cf8d01e9c4384463f24b45cdde5ce34857a435116db8eecc8e0ad", size = 38650, upload-time = "2026-12-28T06:40:36.508Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/56/20/30a69fd44e0b87b351bc4e2d9671c8629ffe97b90977d7b3415a761d509b/sdss_basecam-1.0.0-py3-none-any.whl", hash = "sha256:53f9c6897fd1960502dcffd47b53dd67b31ba3e1d5f7e05aea5d84c0d8703bde", size = 52643, upload-time = "2026-12-28T06:40:35.359Z" },
 ]
 
 [[package]]
@@ -1961,7 +1965,7 @@ dev = [
 requires-dist = [
     { name = "numpy", specifier = "==1.26.4" },
     { name = "pygobject", specifier = "==3.48.2" },
-    { name = "sdss-basecam", git = "https://github.com/sdss/basecam?branch=feat%2Ffaster-expose" },
+    { name = "sdss-basecam", specifier = ">=1.0.0" },
     { name = "sdss-lvmtipo", specifier = ">=0.2.0" },
 ]
 

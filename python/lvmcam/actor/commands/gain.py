@@ -37,8 +37,8 @@ async def gain(command, cameras, gain):
         status = {}
         for camera in cameras:
             if not gain:
-                gain = await camera.get_gain()
-                status[camera.name] = {"gain": gain}
+                # Do not reuse gain or it would be set in the remaining cameras.
+                status[camera.name] = {"gain": await camera.get_gain()}
             else:
                 try:
                     await camera.set_gain(gain)

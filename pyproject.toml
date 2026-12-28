@@ -16,7 +16,7 @@ readme = "README.md"
 requires-python = ">=3.10,<4"
 
 dependencies = [
-    "sdss-basecam>=0.8.2",
+    "sdss-basecam>=1.0.0",
     "sdss-lvmtipo>=0.2.0",
     "pygobject==3.48.2",
     "numpy==1.26.4"
@@ -53,10 +53,6 @@ dev = [
     "sphinx-jsonschema>=1.19.1",
     "ruff>=0.5.2",
 ]
-
-# TODO: remove and require the released version before merging.
-[tool.uv.sources]
-sdss-basecam = { git = "https://github.com/sdss/basecam", branch = "feat/faster-expose" }
 
 [tool.ruff]
 line-length = 88
