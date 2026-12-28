@@ -24,7 +24,13 @@ import gi
 import numpy
 from astropy.time import Time
 
-from basecam import BaseCamera, CameraEvent, CameraSystem, ExposureError
+from basecam import (
+    BaseCamera,
+    CameraError,
+    CameraEvent,
+    CameraSystem,
+    ExposureError,
+)
 from basecam.mixins import CoolerMixIn, ExposureTypeMixIn, ImageAreaMixIn
 from sdsstools.logger import StreamFormatter
 
@@ -393,7 +399,10 @@ class BlackflyCamera(
 
             try:
                 await self.reconnect()
-                exposure.obstime = Time.now()  # The original exposure was lost.
+                # The original exposure was lost. Keep the location, which is needed to
+                # calculate the sidereal time in the header.
+                location = exposure.obstime.location
+                exposure.obstime = Time(Time.now(), location=location)
                 await self._take_exposure(exposure)
             except Exception as err:
                 raise ExposureError(f"Camera failed to expose with error: {err}")
@@ -403,8 +412,14 @@ class BlackflyCamera(
     async def reconnect(self):
         """Reconnects the camera."""
 
-        await asyncio.wait_for(self.disconnect(), timeout=3)
-        await asyncio.wait_for(self.connect(force=True), timeout=3)
+        try:
+            await asyncio.wait_for(self.disconnect(), timeout=3)
+            await asyncio.wait_for(self.connect(force=True), timeout=3)
+        finally:
+            # basecam rejects the commands that include a camera that is not connected,
+            # also for the other cameras. Keep this one available even if it could not
+            # be reconnected, so that the next exposure tries again.
+            self.connected = True
 
     def _status_internal(self):
         return {
@@ -434,12 +449,11 @@ class BlackflyCamera(
             self.cam.get_width_bounds().max,
             self.cam.get_height_bounds().max,
         )
-        return self.region_bounds
+        return (1, self.region_bounds.wd, 1, self.region_bounds.ht)
 
     async def _set_image_area_internal(self, area=None):
         if area:
-            self.logger.warning("image area only with fullframe")
-            return
+            raise CameraError("the image area cannot be changed, only full frame.")
         await self._get_image_area_internal()
         self.cam.set_region(0, 0, *self.region_bounds)
         self.image_area = Rect(0, 0, *self.region_bounds)  # x0, y0, width, height
@@ -449,7 +463,8 @@ class BlackflyCamera(
         return self.temperature
 
     async def _set_temperature_internal(self, temperature):
-        self.logger.warning("temperature setting not possible")
+        # Raise an error or basecam would wait forever to reach the temperature.
+        raise CameraError("the camera does not have a cooler.")
 
     async def _set_gain_internal(self, gain):
         """Internal method to set the gain."""

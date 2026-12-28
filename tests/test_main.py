@@ -1,10 +1,13 @@
 from __future__ import annotations
 
+import asyncio
 import pathlib
 
 from astropy.io import fits
 from lvmcam import __version__
 from lvmcam.actor import LVMCamActor
+
+from basecam.models import basic_header_model
 
 from .simulator import HEIGHT, WIDTH, Network
 
@@ -53,7 +56,14 @@ async def test_actor(actor: LVMCamActor, network: Network, tmp_path: pathlib.Pat
     with fits.open(path) as hdus:
         assert hdus["RAW"].data.shape == (HEIGHT, WIDTH)
         assert (hdus["RAW"].data == 7).all()
-        assert hdus["RAW"].header["TELESCOP"] == "test"
+        header = hdus["RAW"].header
+        assert header["TELESCOP"] == "test"
+        assert header["CAMNAME"] == "east"
+        assert header["CAMUID"] == "1"
+        assert header["CTYPE1"] == "RA---TAN"
+        assert hdus["PROC"].header["WCSMODE"] == "none"
+    with fits.open(path, disable_image_compression=True) as hdus:
+        assert "CHECKSUM" in hdus["RAW"].header
 
     # Fail the initial exposure and the one after reconnecting the camera.
     network.fail_acquisitions = 2
@@ -68,3 +78,71 @@ async def test_actor(actor: LVMCamActor, network: Network, tmp_path: pathlib.Pat
 
     command, _ = await run(actor, "status")
     assert command.status.did_succeed
+
+
+async def test_header_nan(actor: LVMCamActor):
+    """The image is written even if a scraped value is not available."""
+
+    actor.scraper_data["bentempi"] = float("nan")
+
+    command, replies = await run(actor, "expose east 0.1")
+    assert command.status.did_succeed
+
+    path = [reply["filename"]["filename"] for reply in replies if "filename" in reply]
+    assert fits.getheader(path[0], "RAW")["BENTEMPI"] == "nan"
+
+
+def test_header_model_not_modified(actor: LVMCamActor):
+    assert "TELESCOP" not in [row[0] for row in basic_header_model.describe()]
+
+
+async def test_camera_not_responding(actor: LVMCamActor, network: Network):
+    """A camera that is not on the network does not affect the other one."""
+
+    actor.camera_system.get_camera("east").cam.alive = False
+    network.down = True
+
+    for _ in range(2):
+        command, replies = await run(actor, "expose east west 0.1")
+        assert command.status.did_fail
+        files = [reply["filename"] for reply in replies if "filename" in reply]
+        assert [file["camera"] for file in files] == ["west"]
+
+    command, replies = await run(actor, "status")
+    assert command.status.did_fail
+    status = [reply["status"] for reply in replies if "status" in reply]
+    assert [camera["camera"] for camera in status] == ["west"]
+
+    # The camera is recovered without having to use the reconnect command.
+    network.down = False
+    command, _ = await run(actor, "expose east west 0.1")
+    assert command.status.did_succeed
+
+
+async def test_mixin_commands(actor: LVMCamActor):
+    command, replies = await run(actor, "temperature")
+    assert command.status.did_succeed
+    assert {"temperature": {"camera": "west", "ccd_temp": 21.5}} in replies
+
+    command, _ = await asyncio.wait_for(run(actor, "temperature east 5"), 2)
+    assert command.status.did_fail
+
+    command, replies = await run(actor, "area")
+    assert command.status.did_succeed
+    assert {"area": {"camera": "east", "area": [1, WIDTH, 1, HEIGHT]}} in replies
+
+    command, _ = await run(actor, "area east 1 5 1 5")
+    assert command.status.did_fail
+
+
+async def test_get_gain(actor: LVMCamActor, mocker):
+    """Reading the gain does not set the gain of the first camera in the others."""
+
+    west = actor.camera_system.get_camera("west")
+    west.camera_params["gain"] = 2
+    set_gain = mocker.spy(west, "set_gain")
+
+    command, replies = await run(actor, "gain")
+    assert command.status.did_succeed
+    assert {"east": {"gain": 5.0}, "west": {"gain": 2}} in replies
+    set_gain.assert_not_called()
