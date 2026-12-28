@@ -4,8 +4,15 @@
 
 ### 🔧 Fixed
 
+- [#70](https://github.com/sdss/lvmcam/pull/70):
+  - Return the image when an exposure fails and is repeated after reconnecting the camera. Previously the image was discarded and the exposure failed with `data was not taken`.
+  - Allow to disconnect, and then reconnect, a camera that is not responding.
 - Stop acquisition before disconnecting the camera to avoid lockout errors.
 - Bump RTD OS to Ubuntu 24.04.
+
+### ⚙️ Engineering
+
+- [#70](https://github.com/sdss/lvmcam/pull/70): Add tests for the camera class, which do not require Aravis to be installed.
 
 
 ## 1.1.3 - October 6, 2025

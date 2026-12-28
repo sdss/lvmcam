@@ -76,6 +76,7 @@ sdss = ["sdsstools", "araviscam", "clu", "lvmtipo", "basecam"]
 
 [tool.pytest.ini_options]
 addopts = "--cov lvmcam --cov-report xml --cov-report html --cov-report term"
+asyncio_mode = "auto"
 
 [tool.coverage.run]
 branch = true

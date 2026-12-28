@@ -11,8 +11,20 @@ more information.
 """
 
 import os
+from unittest import mock
 
+import gi
+import gi.repository
 import pytest
+
+
+try:
+    gi.require_version("Aravis", "0.8")
+except ValueError:
+    # Aravis is not installed. The tests do not connect to real cameras.
+    gi.require_version = mock.MagicMock()
+    gi.repository.Aravis = mock.MagicMock()
+
 from lvmcam.actor import LVMCamActor
 
 import clu.testing
