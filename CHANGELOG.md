@@ -2,6 +2,10 @@
 
 ## Next release
 
+### ✨ Improved
+
+- [#82](https://github.com/sdss/lvmcam/pull/82): Use a version of `basecam` that prepares the images locally before copying them to `/data`, without blocking the actor, and that does not wait 0.5 seconds at the end of each exposure (see [sdss/basecam#46](https://github.com/sdss/basecam/pull/46)).
+
 ### ⚙️ Engineering
 
 - Fix the actor test, which now runs the actor commands with simulated cameras.
