@@ -1,6 +1,6 @@
 # Changelog
 
-## Next release
+## 1.1.4 - December 27, 2026
 
 ### 🔧 Fixed
 
