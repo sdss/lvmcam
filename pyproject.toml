@@ -1,6 +1,6 @@
 [project]
 name = "sdss-lvmcam"
-version = "1.2.0"
+version = "1.2.1a1"
 description = "The package for lvmcam"
 authors = [
     { name = "Florian Briegel", email = "briegel@mpia.de" },

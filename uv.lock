@@ -1924,7 +1924,7 @@ wheels = [
 
 [[package]]
 name = "sdss-lvmcam"
-version = "1.2.0"
+version = "1.2.1a1"
 source = { editable = "." }
 dependencies = [
     { name = "numpy" },
