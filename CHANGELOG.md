@@ -1,5 +1,12 @@
 # Changelog
 
+## Next release
+
+### ⚙️ Engineering
+
+- Fix the actor test, which now runs the actor commands with simulated cameras.
+
+
 ## 1.1.4 - December 27, 2026
 
 ### 🔧 Fixed

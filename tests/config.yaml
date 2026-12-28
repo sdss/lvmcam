@@ -1,3 +1,20 @@
+basename: lvm.test.agcam.{camera.name}_{num:08d}.fits
+
+scraper:
+  lvm.test.pwi:
+    ra_j2000_hours: ra_h
+
+cameras:
+  east:
+    telescope: test
+    uid: 1
+    ip: 127.0.0.1
+
+  west:
+    telescope: test
+    uid: 2
+    ip: 127.0.0.2
+
 actor:
   name: lvmcam
   host: localhost

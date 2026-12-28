@@ -11,6 +11,7 @@ more information.
 """
 
 import os
+from types import SimpleNamespace
 from unittest import mock
 
 import gi
@@ -31,18 +32,32 @@ import clu.testing
 from clu.actor import AMQPBaseActor
 from sdsstools import read_yaml_file
 
+from .simulator import Network
+
 
 # import pathlib
 
 
 @pytest.fixture()
-def test_config():
+def network(monkeypatch):
+    """Replaces Aravis with a simulated network of cameras."""
+
+    network = Network()
+    aravis = SimpleNamespace(Camera=SimpleNamespace(new=network.new))
+    monkeypatch.setattr("lvmcam.camera.Aravis", aravis)
+
+    return network
+
+
+@pytest.fixture()
+def test_config(tmp_path):
     extra = read_yaml_file(os.path.join(os.path.dirname(__file__), "config.yaml"))
+    extra["dirname"] = str(tmp_path)
     yield extra
 
 
 @pytest.fixture()
-async def actor(test_config: dict, mocker):
+async def actor(test_config: dict, network: Network, mocker):
     mocker.patch.object(AMQPBaseActor, "start")
 
     _actor = LVMCamActor.from_config(test_config)

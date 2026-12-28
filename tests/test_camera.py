@@ -10,95 +10,17 @@
 
 from __future__ import annotations
 
-from types import SimpleNamespace
-
-import numpy
 import pytest
 from lvmcam.actor.commands.reconnect import reconnect
 from lvmcam.camera import BlackflyCamera, BlackflyCameraSystem
 
 from basecam import ExposureError
 
-
-WIDTH, HEIGHT = 16, 10
-
-
-class FakeAravisCamera:
-    """The part of ``Aravis.Camera`` that is used by ``BlackflyCamera``."""
-
-    def __init__(self, network: Network):
-        self.network = network
-        self.alive = True
-
-    def _check(self):
-        if not self.alive:
-            raise RuntimeError("arv-device-error-quark: write_register timeout (5)")
-
-    def acquisition(self, timeout: int):
-        self._check()
-        if self.network.fail_acquisitions > 0:
-            self.network.fail_acquisitions -= 1
-            self.alive = False  # This connection does not work any more.
-            self._check()
-
-        data = numpy.full(WIDTH * HEIGHT, 7, dtype=numpy.uint16).tobytes()
-        region = SimpleNamespace(width=WIDTH, height=HEIGHT)
-        return SimpleNamespace(get_image_region=lambda: region, get_data=lambda: data)
-
-    def stop_acquisition(self):
-        self._check()
-
-    def get_float(self, name: str):
-        self._check()
-        return 21.5
-
-    def get_model_name(self):
-        return "Blackfly"
-
-    def get_binning(self):
-        return (1, 1)
-
-    def get_width_bounds(self):
-        return SimpleNamespace(min=1, max=WIDTH)
-
-    def get_height_bounds(self):
-        return SimpleNamespace(min=1, max=HEIGHT)
-
-    def get_gain_bounds(self):
-        return (0, 10)
-
-    def __getattr__(self, name: str):
-        if name.startswith("set_"):
-            return lambda *args: self._check()
-        raise AttributeError(name)
-
-
-class Network:
-    """The connections to the cameras."""
-
-    def __init__(self):
-        self.connections: list[FakeAravisCamera] = []
-        self.fail_acquisitions: int = 0
-        self.down: bool = False
-
-    def new(self, ip: str):
-        if self.down:
-            raise RuntimeError("arv-device-error-quark: Can't connect to device (6)")
-
-        self.connections.append(FakeAravisCamera(self))
-        return self.connections[-1]
+from .simulator import HEIGHT, WIDTH, Network
 
 
 @pytest.fixture()
-def network():
-    return Network()
-
-
-@pytest.fixture()
-async def camera_system(monkeypatch, network: Network):
-    aravis = SimpleNamespace(Camera=SimpleNamespace(new=network.new))
-    monkeypatch.setattr("lvmcam.camera.Aravis", aravis)
-
+async def camera_system(network: Network):
     params = {"ip": "127.0.0.1", "pixsize": 9.0, "flen": 1839.8}
     config = {name: {"name": name, "uid": name, **params} for name in ["east", "west"]}
 
