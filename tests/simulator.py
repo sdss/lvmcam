@@ -24,6 +24,7 @@ from lvmcam.camera import BlackflyCamera
 
 if TYPE_CHECKING:
     from clu import Command
+    from clu.client import AMQPReply
     from clu.testing import MockReplyList
 
 
@@ -62,6 +63,12 @@ def get_values(replies: list[dict[str, Any]], keyword: str) -> list[Any]:
     """Returns all the values of a keyword."""
 
     return [reply[keyword] for reply in replies if keyword in reply]
+
+
+def get_reply(sender: str | None, **body: Any) -> AMQPReply:
+    """Returns a reply from another actor."""
+
+    return cast("AMQPReply", SimpleNamespace(sender=sender, body=body))
 
 
 async def expose(actor: MockedLVMCamActor, args: str = "east 0.1") -> str:

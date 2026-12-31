@@ -13,6 +13,7 @@
 ### 🔧 Fixed
 
 - Report the camera as `idle` if an exposure fails after reading the camera, for example because the image cannot be written.
+- Write the image if another actor reports a null value. The header uses the default value of the keyword, instead of the last value received.
 
 ### ⚙️ Engineering
 

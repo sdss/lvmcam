@@ -11,7 +11,6 @@
 from __future__ import annotations
 
 import asyncio
-from types import SimpleNamespace
 
 from typing import TYPE_CHECKING, Any, cast
 
@@ -30,6 +29,7 @@ from .simulator import (
     expose,
     get_camera,
     get_connection,
+    get_reply,
     get_values,
     run,
 )
@@ -37,8 +37,6 @@ from .simulator import (
 
 if TYPE_CHECKING:
     from pytest_mock import MockerFixture
-
-    from clu.client import AMQPReply
 
 
 def test_mergedicts():
@@ -276,10 +274,6 @@ async def test_expose_keywords(actor: MockedLVMCamActor):
     assert filename["filename"].endswith("/lvm.test.agcam.east_00000012.fits")
 
 
-def get_reply(sender: str | None, **body: Any) -> AMQPReply:
-    return cast("AMQPReply", SimpleNamespace(sender=sender, body=body))
-
-
 async def test_scraper(actor: MockedLVMCamActor):
     actor.config["scraper"] = {
         "lvm.test.pwi": {"ra": "ra_h", "axis0.position.degs": "axis0_position_d"},
@@ -303,6 +297,19 @@ async def test_scraper(actor: MockedLVMCamActor):
     await actor.parse_actor_reply(get_reply("lvm.test.pwi", ra=2))
     assert actor.scraper_data["ra_h"] == 2
     assert actor.scraper_data["axis0_position_d"] == 3
+
+
+async def test_scraper_null_value(actor: MockedLVMCamActor):
+    """The previous value is discarded. The other values do not change."""
+
+    actor.scraper_data["km_d"] = 20
+
+    await actor.parse_actor_reply(get_reply("lvm.test.pwi", ra_j2000_hours=1.5))
+    assert actor.scraper_data == {"ra_h": 1.5, "km_d": 20}
+
+    for _ in range(2):  # It may not have a previous value.
+        await actor.parse_actor_reply(get_reply("lvm.test.pwi", ra_j2000_hours=None))
+        assert actor.scraper_data == {"km_d": 20}
 
 
 async def test_scraper_ignored(actor: MockedLVMCamActor):

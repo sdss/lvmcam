@@ -26,7 +26,14 @@ from lvmtipo.site import Site
 from lvmtipo.target import Target
 
 from .markers import bug
-from .simulator import HEIGHT, WIDTH, MockedLVMCamActor, expose, get_camera
+from .simulator import (
+    HEIGHT,
+    WIDTH,
+    MockedLVMCamActor,
+    expose,
+    get_camera,
+    get_reply,
+)
 
 
 if TYPE_CHECKING:
@@ -170,11 +177,17 @@ async def test_airmass_default(actor: MockedLVMCamActor):
     assert (await get_header(actor))["AIRMASS"] < 100
 
 
-@bug("The image is lost if an actor reports a null value")
-@pytest.mark.parametrize("key", ["ra_h", "bentempi"])
-async def test_scraper_null_value(actor: MockedLVMCamActor, key: str):
-    actor.scraper_data[key] = None
-    await get_header(actor)
+@pytest.mark.usefixtures("scraper_data")
+@pytest.mark.parametrize(
+    ("key", "keyword"),
+    [("ra_h", "RA"), ("bentempi", "BENTEMPI")],
+)
+async def test_scraper_null_value(actor: MockedLVMCamActor, key: str, keyword: str):
+    """The image is written, with the default value, if an actor reports a null."""
+
+    actor.config["scraper"] = {"lvm.test.other": {"value": key}}
+    await actor.parse_actor_reply(get_reply("lvm.test.other", value=None))
+    assert (await get_header(actor))[keyword] == -999.0
 
 
 async def test_proc_extension(actor: MockedLVMCamActor):

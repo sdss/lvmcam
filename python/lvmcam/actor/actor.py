@@ -181,7 +181,11 @@ class LVMCamActor(BaseCameraActor, AMQPActor):  # ty: ignore[incompatible-method
         for key in scraper_defs[sender]:
             if key in body:
                 scraper_key = scraper_defs[sender][key]
-                self.scraper_data[scraper_key] = body[key]
+                if body[key] is None:
+                    # Not known any more. The headers use the default value.
+                    self.scraper_data.pop(scraper_key, None)
+                else:
+                    self.scraper_data[scraper_key] = body[key]
 
 
 LVMCamCommand = Command[LVMCamActor]
