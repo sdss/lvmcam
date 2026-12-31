@@ -506,4 +506,4 @@ class BlackflyCamera(
     async def _get_gain_internal(self):
         """Internal method to get the gain."""
 
-        return self.camera_params.get("gain", None)
+        return self.cam.get_gain()

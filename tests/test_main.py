@@ -139,7 +139,7 @@ async def test_get_gain(actor: MockedLVMCamActor, mocker):
     """Reading the gain does not set the gain of the first camera in the others."""
 
     west = get_camera(actor, "west")
-    west.camera_params["gain"] = 2
+    get_connection(west).gain = 2
     set_gain = mocker.spy(west, "set_gain")
 
     command, replies = await run(actor, "gain")

@@ -172,6 +172,10 @@ class FakeAravisCamera:
         self._check()
         return SimpleNamespace(min=1, max=self.size[1])
 
+    def get_gain(self) -> float:
+        self._check()
+        return self.gain
+
     def get_gain_bounds(self) -> tuple[float, float]:
         return (0, 10)
 

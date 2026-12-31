@@ -196,7 +196,6 @@ async def test_gain_fails(actor: MockedLVMCamActor, mocker: MockerFixture):
     assert get_connection(get_camera(actor, "west")).gain == 3
 
 
-@bug("The gain that is reported is always the one in the configuration")
 async def test_gain_get_after_set(actor: MockedLVMCamActor):
     await run(actor, "gain 3")
     _, replies = await run(actor, "gain")
