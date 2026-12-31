@@ -45,24 +45,12 @@ async def test_expose_retry(camera, network: Network):
     connection = camera.cam
     network.fail_acquisitions = 1
 
-    obstimes = []
-    grab_frame = camera._expose_grabFrame
-
-    async def _expose_grabFrame(exposure, **kwargs):
-        obstimes.append(exposure.obstime)
-        return await grab_frame(exposure, **kwargs)
-
-    camera._expose_grabFrame = _expose_grabFrame
     exposure = await camera.expose(0.1)
 
     assert camera.cam is not connection
     assert exposure.data.shape == (HEIGHT, WIDTH)
     assert (exposure.data.flatten()[1:] == 7).all()
     assert camera.camera_state == "idle"
-
-    # The time is that of the exposure that was read, not the one that failed.
-    assert len(obstimes) == 2
-    assert exposure.obstime == obstimes[1] > obstimes[0]
 
 
 async def test_expose_retry_fails(camera, network: Network):
@@ -362,12 +350,23 @@ async def test_expose_empty_buffer_fails(camera: BlackflyCamera, network: Networ
     assert len(network.acquisitions) == 8
 
 
-@bug("The time is that of the first attempt if the camera returns empty buffers")
-async def test_expose_empty_buffer_obstime(camera: BlackflyCamera, network: Network):
-    network.empty_buffers = 1
+@pytest.mark.parametrize("failure", [None, "empty_buffers", "fail_acquisitions"])
+async def test_expose_obstime(
+    camera: BlackflyCamera,
+    network: Network,
+    failure: str | None,
+):
+    """The time is that of the acquisition that returned the image."""
+
+    if failure:
+        setattr(network, failure, 1)
 
     exposure = await camera.expose(0.1)
-    assert exposure.obstime > network.acquisitions[0]
+
+    *failed, last = network.acquisitions
+    assert len(failed) == (1 if failure else 0)
+    assert all(time < exposure.obstime for time in failed)
+    assert exposure.obstime <= last
 
 
 async def test_expose_timeout(camera: BlackflyCamera, network: Network):

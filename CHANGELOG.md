@@ -15,6 +15,7 @@
 - Report the camera as `idle` if an exposure fails after reading the camera, for example because the image cannot be written.
 - Write the image if another actor reports a null value. The header uses the default value of the keyword, instead of the last value received.
 - Wait up to 10 seconds, instead of 3, for a camera to reconnect after a failed exposure. Previously it timed out before trying to set the binning for a second time.
+- Set `DATE-OBS` immediately before each acquisition. Previously it was the time of the first attempt if the camera returned an empty buffer and the exposure was repeated. In the other images it is about 0.1 seconds later than before.
 
 ### ⚙️ Engineering
 

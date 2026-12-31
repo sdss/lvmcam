@@ -330,6 +330,11 @@ class BlackflyCamera(
         # with the cases when the camera returns and empty buffer but ...
         await asyncio.sleep(0.1)
 
+        # Set the time here so that it is correct also if the exposure is repeated. Keep
+        # the location, which is needed to calculate the sidereal time in the header.
+        location = exposure.obstime.location
+        exposure.obstime = Time(Time.now(), location=location)
+
         # the buffer allocated/created within the acquisition()
         buf = await self.loop.run_in_executor(None, self.cam.acquisition, tout_ms)
         if buf is None:
@@ -401,10 +406,6 @@ class BlackflyCamera(
 
             try:
                 await self.reconnect()
-                # The original exposure was lost. Keep the location, which is needed to
-                # calculate the sidereal time in the header.
-                location = exposure.obstime.location
-                exposure.obstime = Time(Time.now(), location=location)
                 await self._take_exposure(exposure)
             except Exception as err:
                 raise ExposureError(f"Camera failed to expose with error: {err}")
