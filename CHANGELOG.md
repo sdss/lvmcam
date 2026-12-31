@@ -27,6 +27,7 @@
 - Fail the `gain` command if there is an unexpected error. Previously it did not finish and the client waited forever.
 - Return the names of the cameras that are connected in `list --available`, which was not a valid reply.
 - Use the gain set in the camera in the `GAIN` keyword, instead of the one requested, if it is outside the limits of the camera.
+- Set `AIRMASS` to -999 if the altitude of the telescope is not known, or is not above the horizon. Previously it was 1.6e16 or a negative value.
 
 ### ⚙️ Engineering
 

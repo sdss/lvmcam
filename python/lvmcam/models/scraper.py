@@ -30,6 +30,11 @@ class ScraperParamCards(MacroCard):
         ra_d = -999.0 if ra_h < 0 else ra_h * 15
         alt_d = actor.scraper_data.get("alt_d", 0.0)
 
+        # The airmass is not defined at the horizon, or if the altitude is not known.
+        airmass = -999.0
+        if alt_d > 0:
+            airmass = round(1 / numpy.cos(numpy.radians(90 - alt_d)), 3)
+
         return [
             (
                 "RA",
@@ -58,7 +63,7 @@ class ScraperParamCards(MacroCard):
             ),
             (
                 "AIRMASS",
-                round(1 / numpy.cos(numpy.radians(90 - alt_d)), 3),
+                airmass,
                 "Airmass at the time of observation",
             ),
             (

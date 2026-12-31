@@ -172,9 +172,11 @@ async def test_scraper_cards_defaults(actor: MockedLVMCamActor):
         assert header[key] == -999.0
 
 
-@bug("The airmass is 1.6e16 if the altitude of the telescope is not known")
-async def test_airmass_default(actor: MockedLVMCamActor):
-    assert (await get_header(actor))["AIRMASS"] < 100
+@pytest.mark.parametrize("altitude", [None, 0.0, -5.0])
+async def test_airmass_not_defined(actor: MockedLVMCamActor, altitude: float | None):
+    if altitude is not None:
+        actor.scraper_data["alt_d"] = altitude
+    assert (await get_header(actor))["AIRMASS"] == -999.0
 
 
 @pytest.mark.usefixtures("scraper_data")
