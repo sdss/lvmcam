@@ -215,12 +215,12 @@ class BlackflyCamera(
         self.logger.debug(f"{self.cam.get_binning()}")
 
         try:
-            await self.set_binning(1, 1)
+            await self._try_setting(self.set_binning, 1, 1)
         except Exception as ex:
             self.logger.warning(f"{ex}")
             await asyncio.sleep(5.0)
             self.logger.warning(f"{ex}")
-            await self.set_binning(1, 1)
+            await self._try_setting(self.set_binning, 1, 1)
 
         self.detector_size = Size(
             self.cam.get_width_bounds().max,
@@ -234,7 +234,8 @@ class BlackflyCamera(
 
         # search for an optional x and y binning factor,
         # fullframe image area will be set automatically with the binning.
-        await self.set_binning(*self.camera_params.get("binning", [1, 1]))
+        binning = self.camera_params.get("binning", [1, 1])
+        await self._try_setting(self.set_binning, *binning)
         self.logger.debug(f"{self.image_area}")
 
         # see arvenums.h for the list of pixel formats. This is MONO_16 here, always
@@ -273,6 +274,17 @@ class BlackflyCamera(
                             self.cam.set_string(genkey, genval)
                         except Exception as ex:
                             self.logger.error(f"failed setting: {genkey}={genval} {ex}")
+
+    async def _try_setting(self, setter, *args):
+        """Calls a setter while connecting. If the camera rejects the value, logs it.
+
+        A camera that rejects a value can still be used, and must be connected.
+        """
+
+        try:
+            await setter(*args)
+        except CameraError as err:
+            self.logger.error(f"{err}")
 
     async def _disconnect_internal(self):
         """Close connection to camera."""
@@ -439,16 +451,19 @@ class BlackflyCamera(
 
     async def _set_binning_internal(self, hbin, vbin):
         # search for an optional x and y binning factor
+        error: Exception | None = None
         try:
             self.logger.debug(f"set binning: {hbin} {vbin}")
             self.cam.set_binning(hbin, vbin)
             self.binning = [hbin, vbin]
-
         except Exception as ex:
-            # horizontal and vertical binning set to 1
-            self.logger.error(f"failed to set binning: {[hbin, vbin]}  {ex}")
+            error = ex
 
+        # Also if the binning was rejected, so that the area matches the camera.
         await self._set_image_area_internal()
+
+        if error:
+            raise CameraError(f"failed to set binning: {[hbin, vbin]} {error}")
 
     async def _get_image_area_internal(self):
         self.region_bounds = Size(

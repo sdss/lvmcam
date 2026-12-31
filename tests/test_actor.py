@@ -247,11 +247,13 @@ async def test_binning(actor: MockedLVMCamActor):
     assert [value["horizontal"] for value in get_values(replies, "binning")] == [2, 1]
 
 
-@bug("The command succeeds, with the new binning, if the camera rejects it")
 async def test_binning_rejected(actor: MockedLVMCamActor, network: Network):
     network.fail_settings = {"binning"}
-    command, _ = await run(actor, "binning east 2 2")
+    command, replies = await run(actor, "binning east 2 2")
     assert command.status.did_fail
+    assert get_values(replies, "binning") == []
+
+    await expose(actor, "east 0.1")  # The camera can still be used.
 
 
 @bug("list --available returns the camera objects, which is not a valid reply")

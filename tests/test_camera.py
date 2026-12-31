@@ -206,6 +206,21 @@ async def test_connect_retries_binning(
     assert sleeps == [5.0]
 
 
+@pytest.mark.parametrize("setting", ["binning"])
+async def test_connect_setting_rejected(
+    camera_system: BlackflyCameraSystem,
+    network: Network,
+    sleeps: list[float],
+    setting: str,
+):
+    """A camera that rejects a setting is connected, without waiting."""
+
+    network.fail_settings = {setting}
+    camera = await add_camera(camera_system)
+    assert camera.connected
+    assert sleeps == []
+
+
 async def test_reconnect_retries_binning(camera: BlackflyCamera, mocker: MockerFixture):
     set_region = FakeAravisCamera.set_region
     errors: list[Exception | None] = [RuntimeError("busy"), None, None]
