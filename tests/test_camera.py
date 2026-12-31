@@ -21,7 +21,6 @@ from lvmcam import __version__
 from lvmcam.actor.commands.reconnect import reconnect
 from lvmcam.camera import BlackflyCamera, BlackflyCameraSystem
 
-from .markers import bug
 from .simulator import HEIGHT, WIDTH, FakeAravisCamera, Network, get_connection
 
 
@@ -236,10 +235,13 @@ async def test_reconnect_retries_binning(camera: BlackflyCamera, mocker: MockerF
     assert errors == []
 
 
-@bug("The default value of the focal length causes a division by zero")
 async def test_focal_length_not_defined(camera_system: BlackflyCameraSystem):
     params: dict[str, Any] = {"uid": "center", "ip": "127.0.0.3"}
-    assert await camera_system.add_camera(name="center", **params)
+    camera = await camera_system.add_camera(name="center", **params)
+
+    assert isinstance(camera, BlackflyCamera)
+    assert camera.connected
+    assert camera.arcsec_per_pix == camera.degperpix == -999.0
 
 
 async def test_pixel_scale(camera: BlackflyCamera):

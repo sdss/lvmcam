@@ -189,11 +189,12 @@ class BlackflyCamera(
         # = flen * mm *pi/180 /3600
         # = flen * um *pi/180 /3.6, so in microns per arcsec...
         self.pixscale = math.radians(self.flen) / 3.6
-        self.arcsec_per_pix = self.pixsize / self.pixscale
-        self.log(f"arcsec_per_pix {self.arcsec_per_pix}")
-
         # degrees per pixel is arcseconds per pixel/3600 = (mu/pix)/(mu/arcsec)/3600
-        self.degperpix = self.pixsize / self.pixscale / 3600.0
+        self.arcsec_per_pix = self.degperpix = -999.0  # If the focal length is unknown.
+        if self.pixscale > 0:
+            self.arcsec_per_pix = self.pixsize / self.pixscale
+            self.degperpix = self.arcsec_per_pix / 3600.0
+        self.log(f"arcsec_per_pix {self.arcsec_per_pix}")
 
     async def _connect_internal(self, **kwargs):
         """Connect to a camera and upload basic binning and ROI parameters."""
@@ -210,9 +211,6 @@ class BlackflyCamera(
         self.logger.debug(f"{self.cam_type}")
 
         self.logger.debug(f"Pixsize: {self.pixsize}")
-
-        self.arcsec_per_pix = self.pixsize / self.pixscale
-        self.degperpix = self.arcsec_per_pix / 3600.0
 
         self.logger.debug(f"{self.cam.get_binning()}")
 

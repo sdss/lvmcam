@@ -28,6 +28,7 @@
 - Return the names of the cameras that are connected in `list --available`, which was not a valid reply.
 - Use the gain set in the camera in the `GAIN` keyword, instead of the one requested, if it is outside the limits of the camera.
 - Set `AIRMASS` to -999 if the altitude of the telescope is not known, or is not above the horizon. Previously it was 1.6e16 or a negative value.
+- Allow cameras without `flen` in the configuration, which failed with a division by zero. `PIXSCALE` is then -999.
 
 ### ⚙️ Engineering
 
