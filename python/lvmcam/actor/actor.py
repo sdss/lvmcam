@@ -57,10 +57,12 @@ def get_camera_class(config: dict):
     header_model.append(ScraperParamCards())
     header_model.append(WCSCards())
 
+    # The cameras return 12-bit values multiplied by 16. RICE_1 cannot compress the four
+    # bits that are always zero, and the files are almost twice as large.
     raw = Extension(
         data="raw",
         header_model=header_model,
-        compressed="RICE_1",
+        compressed="GZIP_2",
         name="RAW",
     )
     proc = Extension(data="none", header_model=HeaderModel([ProcCards]), name="PROC")
