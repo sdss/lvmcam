@@ -1,5 +1,25 @@
 # Changelog
 
+## Next release
+
+### 💥 Breaking changes
+
+- [#83](https://github.com/sdss/lvmcam/pull/83): Require Python 3.12+.
+
+### ⚙️ Engineering
+
+- [#83](https://github.com/sdss/lvmcam/pull/83):
+  - Add `AGENTS.md` with instructions for AI agents and developers.
+  - Use Python 3.14 in the Docker image. The versions of Debian and Aravis do not change.
+  - Require `astropy` 8.0.3 or newer and `numpy` 2 or newer, which is not pinned any more. The Docker image uses `astropy` 8.0.3 and `numpy` 2.6.0.
+  - Allow any version of `pygobject` older than 3.52, which is not compatible with Debian Bookworm.
+  - Check the types with `ty`, and run the tests in CI in Python 3.12 to 3.15.
+  - Add tests for the actor, the cameras, the headers, the configuration files, and the CLI. The known bugs are marked as expected failures.
+  - Update the workflows. The Docker image is also built for branches with a `/` in the name.
+  - Fix the documentation build, and update the installation and development instructions.
+  - Use the same format for all the releases in the changelog.
+
+
 ## 1.2.0 - December 27, 2026
 
 ### 🚀 New
@@ -66,7 +86,7 @@
 
 ## 1.1.0 - March 18, 2025
 
-### 🔥 Breaking changes
+### 💥 Breaking changes
 
 - Require Python 3.10+.
 
@@ -82,7 +102,7 @@
 
 ## 1.0.0 - February 27, 2025
 
-### 🔥 Breaking changes
+### 💥 Breaking changes
 
 - Removed `araviscam` dependency and move the camera code to `lvmcam`.
 
@@ -113,7 +133,7 @@
 
 ### ✨ Improved
 
-- [#66](https://github.com/sdss/lvmcam/pull/66) Ensure group write permissions for new files in Docker container.
+- [#66](https://github.com/sdss/lvmcam/pull/66): Ensure group write permissions for new files in Docker container.
 
 ### 🔧 Fixed
 
@@ -221,13 +241,13 @@
 
 ## 0.4.0 - August 11, 2023
 
-### 🔥 Breaking changes
+### 💥 Breaking changes
 
 - This version drops support for `skymakercam`. Use the `0.3.x` tags if necessary.
 
 ### ✨ Improved
 
-- [#56](https://github.com/sdss/lvmscp/pull/56) Serious rewrite of the codebase with relatively limited changes in behaviour. A lot of code that overrode the default behaviour in `basecam` has been removed.
+- [#56](https://github.com/sdss/lvmcam/pull/56): Serious rewrite of the codebase with relatively limited changes in behaviour. A lot of code that overrode the default behaviour in `basecam` has been removed.
 - Added a custom `reconnect` command that will reconnect both cameras even if they were not present when the actor started.
 
 
@@ -242,7 +262,7 @@
 
 ## 0.3.1 - March 10, 2023
 
-### 🏷️ Changed
+### ✨ Improved
 
 - Change image destination to `/data/agcam/<SJD>/<CAMERA>_<SEQ_NO>.fits`.
 
@@ -263,7 +283,6 @@
 - Add [cluplus](https://github.com/sdss/cluplus)
 
 
-
 ## 0.2.3 - December 23, 2021
 
 ### ✨ Improved
@@ -275,7 +294,7 @@
 
 ### ✨ Improved
 
-- Issue #49 (Add support for virtual cameras)
+- [#49](https://github.com/sdss/lvmcam/issues/49) (Add support for virtual cameras)
   - Delete `-t`, `-i` option in `connect` command.
   - Add `camtype.yaml` in `python/lvmcam/etc` for selecting between real(araviscam) and virtual(skymakercam) camera.
   - Put `type` property in `cameras.yaml`
@@ -285,31 +304,34 @@
 
 ### ✨ Improved
 
-- Issue #44 (Add actor command for extra fits header parameters)
+- [#44](https://github.com/sdss/lvmcam/issues/44) (Add actor command for extra fits header parameters)
   - Add `-h` or `--header` option similar to [archon](https://github.com/sdss/archon/blob/c28080d145072dc80dedff111d6d589a7fd195ff/archon/actor/commands/expose.py#L145)
 
 
 ## 0.2.0 - December 3, 2021
 
-### 🚀 New & ✨ Improved
+### 🚀 New
 
-- Issue #41 (Use the basecam.Actor)
+- [#44](https://github.com/sdss/lvmcam/issues/44) (Add actor command for extra fits header parameters)
+  - Add `-eh` or `--extraheader` option for making extra fits header.
+  - Put `extrahdr` property in `cameras.yaml`
+
+### ✨ Improved
+
+- [#41](https://github.com/sdss/lvmcam/issues/41) (Use the basecam.Actor)
   - `LvmcamBaseActor(BaseActor)` -> `LvmcamBaseActor(BaseCameraActor)`
-- Issue #42 (Use basecam.Imagenamer)
+- [#42](https://github.com/sdss/lvmcam/issues/42) (Use basecam.Imagenamer)
   - Remove `--filepath` or `-p` option in `expose` command.
   - Put `path` property in `cameras.yaml`.
   - Change how to make image name.
-- Issue #43 (Use basecam fits compression through model)
+- [#43](https://github.com/sdss/lvmcam/issues/43) (Use basecam fits compression through model)
   - Remove fpack in source code.
   - Change lists of `-c` option to same lists in astropy’s [CompImageHDU](https://docs.astropy.org/en/latest/io/fits/api/images.html#astropy.io.fits.CompImageHDU).
-- Issue #44 (Add actor command for extra fits header parameters)
-  - Add `-eh` or `--extraheader` option for making extra fits header.
-  - Put `extrahdr` property in `cameras.yaml`
-- Issue #45 (Return of expose)
+- [#45](https://github.com/sdss/lvmcam/issues/45) (Return of expose)
   - Put `PATH=path_dict` in `command.finish()` instead of `command.info()`
-- Issue #46 (Indexing for expose testshot mode)
-  - Fix it by using basecam.Imagenamer(#42)
-- Issue #47 (File saving of multiple images)
+- [#46](https://github.com/sdss/lvmcam/issues/46) (Indexing for expose testshot mode)
+  - Fix it by using basecam.Imagenamer ([#42](https://github.com/sdss/lvmcam/issues/42))
+- [#47](https://github.com/sdss/lvmcam/issues/47) (File saving of multiple images)
   - Remove `make_file` function and Write images to disk immediately.
 
 

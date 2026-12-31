@@ -13,11 +13,16 @@ on:
     paths-ignore:
       - 'docs/**'
 
+permissions:
+  contents: read
+  packages: write
+
 jobs:
   docker:
     name: Docker
 
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
 
     env:
       USER: sdss
@@ -36,7 +41,7 @@ jobs:
             echo TAGS=$USER/$APP:$BRANCH >> $GITHUB_OUTPUT
           elif [[ $GITHUB_REF == refs/pull/* ]]
           then
-            BRANCH=${{ github.head_ref || github.ref_name }}
+            BRANCH=$(echo $GITHUB_HEAD_REF | sed -r 's/[\/]/_/g')
             echo TAGS=$USER/$APP:$BRANCH >> $GITHUB_OUTPUT
           else
             echo TAGS=$USER/$APP:${GITHUB_REF#refs/tags/} >> $GITHUB_OUTPUT
@@ -46,17 +51,17 @@ jobs:
         run: echo ${{ steps.set-tags.outputs.TAGS }}
 
       - name: Set up QEMU
-        uses: docker/setup-qemu-action@v3.6.0
+        uses: docker/setup-qemu-action@v4
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3.10.0
+        uses: docker/setup-buildx-action@v4
 
       - name: Log in to registry
         run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u $ --password-stdin
 
       - name: Build and push
         id: docker_build
-        uses: docker/build-push-action@v6.15.0
+        uses: docker/build-push-action@v7
         with:
           file: Dockerfile
           push: true

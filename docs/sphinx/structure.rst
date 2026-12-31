@@ -1,7 +1,10 @@
 .. _structure:
 
 Structure
-===========
+=========
+
+.. warning::
+    This page describes versions of ``lvmcam`` previous to 0.4.0. Most of the commands, options, and files that it mentions do not exist any more. See :ref:`actor-commands` for the current commands.
 
 Current fits header
 --------------------
@@ -115,31 +118,27 @@ Sequence diagram of lvmcam
 
 Development
 -----------
-For developing lvmcam, you can start lvmcam by typing commands below.
 
-Debug mode
+.. note::
+    This section is up to date.
 
-.. code-block:: console 
+Run the actor in the foreground.
 
-    $ lvmcam start --debug
+.. code-block:: console
 
-Normal mode
+    $ uv run lvmcam lvm.sci.agcam.yml start --debug
 
-.. code-block:: console 
+Run the tests, which use simulated cameras, and the other checks.
 
-    $ lvmcam start 
-    $ lvmcam stop 
+.. code-block:: console
 
-If you want to build lvmcam docker package, use following command.
+    $ uv run pytest tests/
+    $ uv run ruff check .
+    $ uv run ruff format --check .
+    $ uv run ty check
 
-.. code-block:: console 
+Build the documentation.
 
-    $ poetry run container_build --no-cache
+.. code-block:: console
 
-If you want to make lvmcam document page, use following commands.
-
-.. code-block:: console 
-
-    $ cd docs/sphinx/
-    $ pip install -r requirements.txt
-    $ make html
+    $ uv run sphinx-build -b html docs/sphinx docs/sphinx/_build/html
