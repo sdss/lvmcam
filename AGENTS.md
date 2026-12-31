@@ -35,7 +35,7 @@ Keep changes small, correct, and consistent with the existing architecture. Pref
 - Do not run the actor with the configuration files in `etc/`, or any other code that connects to the cameras or to RabbitMQ, unless explicitly asked. At the observatory it controls real hardware.
 - Aravis is a C library that is accessed with PyGObject, and its calls block. Do not block the event loop: run the calls that take long, such as the acquisition, in an executor.
 - Do not catch errors from Aravis by type. They are `GLib.Error`, which is not available in the tests.
-- `pygobject` must be older than 3.52, which needs `girepository-2.0`, not available in Debian Bookworm. The lockfile has the version that has been used with the real cameras (3.48.2). When updating it, or `numpy`, build the Docker image and check that it can expose. Aravis has a simulated camera for this (`arv-fake-gv-camera-0.8`, or the address `Fake_1` after `Aravis.enable_interface("Fake")`).
+- `pygobject` must be older than 3.52, which needs `girepository-2.0`, not available in Debian Bookworm. The lockfile has the version that has been used with the real cameras (3.48.2). When updating it, `astropy`, or `numpy`, build the Docker image and check that it can expose. Aravis has a simulated camera for this (`arv-fake-gv-camera-0.8`, or the address `Fake_1` after `Aravis.enable_interface("Fake")`).
 - `basecam`, `clu`, `lvmtipo`, and `sdsstools` are SDSS packages. If a problem is in one of them, say so instead of working around it here.
 - Do not hardcode values that belong in the configuration files, such as IP addresses and camera parameters.
 - Avoid unrelated refactors or broad cleanup in the same patch.
@@ -46,7 +46,7 @@ Keep changes small, correct, and consistent with the existing architecture. Pref
 - The tests follow the same formatting, linting, and type checking rules as the package. Do not exclude `tests/` from `ruff` or `ty`.
 - Match the surrounding style and naming conventions of the file being edited.
 - New Python files start with the same header as the existing files, followed by `from __future__ import annotations`.
-- `lvmcam` requires Python 3.12 or newer, and is tested up to Python 3.13. It is deployed with Python 3.12.
+- `lvmcam` requires Python 3.12 or newer, and is tested up to Python 3.15. It is deployed with Python 3.12.
 - Add dependencies with `uv add` (or `uv add --dev`) and keep `uv.lock` in sync. Do not upgrade unrelated packages in the lockfile, since those are the versions that are deployed.
 - In actor commands, report to the user through the command (`command.info()`, `command.warning()`, `command.fail()`, etc.) A command must always finish or fail, or the client waits forever. In the camera use `self.logger`.
 - Prefer to update the Sphinx documentation for usage and library changes. Use the `README.md` file for installation instructions and high-level descriptions.

@@ -20,7 +20,8 @@ dependencies = [
     "sdss-lvmtipo>=0.2.0",
     # 3.52 needs girepository-2.0, which is not available in Debian Bookworm (Dockerfile).
     "pygobject>=3.48.2,<3.52",
-    "numpy>=1.26.4"
+    "astropy>=8.0.3",
+    "numpy>=2"
 ]
 
 [project.urls]
