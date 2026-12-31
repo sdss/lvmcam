@@ -13,6 +13,9 @@ COPY . lvmcam
 # Ignore warnings about installing as packages with pip as root.
 ENV PIP_ROOT_USER_ACTION=ignore
 
+# Used to calculate the SJD, which defines the directory of the images.
+ENV OBSERVATORY=LCO
+
 # uv environment variables
 ENV UV_COMPILE_BYTECODE=1
 ENV UV_LINK_MODE=copy
