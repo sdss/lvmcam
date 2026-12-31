@@ -63,4 +63,4 @@ async def gain(command, cameras, gain):
             return command.finish(status)
 
     except Exception as ex:
-        return command.error(error=ex)
+        return command.fail(error=ex)

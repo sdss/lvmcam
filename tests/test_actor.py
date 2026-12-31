@@ -226,7 +226,6 @@ async def test_gain_rejected(actor: MockedLVMCamActor, network: Network):
     assert command.status.did_fail
 
 
-@bug("The command never finishes if there is an unexpected error")
 async def test_gain_unexpected_error(actor: MockedLVMCamActor, mocker: MockerFixture):
     east = get_camera(actor, "east")
     mocker.patch.object(east, "get_gain", side_effect=RuntimeError("no response"))
@@ -235,6 +234,7 @@ async def test_gain_unexpected_error(actor: MockedLVMCamActor, mocker: MockerFix
     for _ in range(20):
         await asyncio.sleep(0)
     assert command.done()
+    assert command.status.did_fail
 
 
 async def test_binning(actor: MockedLVMCamActor):
