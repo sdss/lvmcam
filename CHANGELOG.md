@@ -22,6 +22,7 @@
 - Reconnect a camera with `reconnect` also if it fails to disconnect. Previously it was reported as connected but it was not reconnected.
 - Fail the `binning` and `gain` commands if a camera rejects the new value.
 - Report the gain read from the camera in the `gain` command, instead of the value in the configuration.
+- Set the automatic gain with `gain <camera> 0`, which was ignored. The `GAIN` keyword is then -1, since the value is not known.
 
 ### ⚙️ Engineering
 

@@ -494,6 +494,7 @@ class BlackflyCamera(
             self.logger.debug(f"set gain: {self.camera_params.get('gain', None)}")
             if gain == 0.0:
                 self.cam.set_gain_auto(1)
+                self.gain = -1  # Not known. The camera changes it while exposing.
             else:
                 self.cam.set_gain_auto(0)
                 mn, mx = self.cam.get_gain_bounds()

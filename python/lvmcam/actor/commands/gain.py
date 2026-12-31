@@ -23,7 +23,8 @@ __all__ = ["gain"]
 async def gain(command, cameras, gain):
     """Controls the camera gain.
 
-    If called without a gain value, returns the current value.
+    If called without a gain value, returns the current value. A gain of zero makes
+    the camera adjust the gain automatically.
 
     """
 
@@ -36,7 +37,7 @@ async def gain(command, cameras, gain):
 
         status = {}
         for camera in cameras:
-            if not gain:
+            if gain is None:
                 # Do not reuse gain or it would be set in the remaining cameras.
                 status[camera.name] = {"gain": await camera.get_gain()}
             else:

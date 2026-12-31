@@ -202,11 +202,11 @@ async def test_gain_get_after_set(actor: MockedLVMCamActor):
     assert {"east": {"gain": 3}, "west": {"gain": 3}} in replies
 
 
-@bug("A gain of zero, automatic gain, is ignored")
 async def test_gain_zero(actor: MockedLVMCamActor):
     command, _ = await run(actor, "gain east 0")
     assert command.status.did_succeed
     assert get_connection(get_camera(actor, "east")).calls[-1] == ("gain_auto", 1)
+    assert get_camera(actor, "east").gain == -1  # Not the previous one.
 
 
 @bug("The gain of a single camera cannot be read, its name is taken as the gain")
