@@ -10,6 +10,7 @@
 
 - [#83](https://github.com/sdss/lvmcam/pull/83):
   - Add `AGENTS.md` with instructions for AI agents and developers.
+  - Use Python 3.14 in the Docker image. The versions of Debian and Aravis do not change.
   - Require `astropy` 8.0.3 or newer and `numpy` 2 or newer, which is not pinned any more. The Docker image uses `astropy` 8.0.3 and `numpy` 2.6.0.
   - Allow any version of `pygobject` older than 3.52, which is not compatible with Debian Bookworm.
   - Check the types with `ty`, and run the tests in CI in Python 3.12 to 3.15.

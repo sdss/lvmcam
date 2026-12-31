@@ -46,7 +46,7 @@ Keep changes small, correct, and consistent with the existing architecture. Pref
 - The tests follow the same formatting, linting, and type checking rules as the package. Do not exclude `tests/` from `ruff` or `ty`.
 - Match the surrounding style and naming conventions of the file being edited.
 - New Python files start with the same header as the existing files, followed by `from __future__ import annotations`.
-- `lvmcam` requires Python 3.12 or newer, and is tested up to Python 3.15. It is deployed with Python 3.12.
+- `lvmcam` requires Python 3.12 or newer, and is tested up to Python 3.15. It is deployed with Python 3.14.
 - Add dependencies with `uv add` (or `uv add --dev`) and keep `uv.lock` in sync. Do not upgrade unrelated packages in the lockfile, since those are the versions that are deployed.
 - In actor commands, report to the user through the command (`command.info()`, `command.warning()`, `command.fail()`, etc.) A command must always finish or fail, or the client waits forever. In the camera use `self.logger`.
 - Prefer to update the Sphinx documentation for usage and library changes. Use the `README.md` file for installation instructions and high-level descriptions.
