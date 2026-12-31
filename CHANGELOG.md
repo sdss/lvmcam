@@ -18,6 +18,7 @@
 - Set `DATE-OBS` immediately before each acquisition. Previously it was the time of the first attempt if the camera returned an empty buffer and the exposure was repeated. In the other images it is about 0.1 seconds later than before.
 - Read the temperature and humidity of `skyw` from `lvm.skyw.telemetry`. Previously the headers had the values of `skye`.
 - Do not include a K-mirror in the initial WCS of the `spec` telescope, which does not have one. Previously the parity and the rotation were wrong.
+- Merge the default parameters of the cameras correctly (see [#81](https://github.com/sdss/lvmcam/issues/81)). The values in the configuration of a camera are not replaced with the defaults, and the default binning modes and `PixelFormat` are now sent to the cameras. This must be tested with the real cameras before deploying this version.
 
 ### ⚙️ Engineering
 

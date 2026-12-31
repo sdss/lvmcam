@@ -37,11 +37,13 @@ BASE_CAMERA_PARAMS = read_yaml_file(CWD / "etc/lvm.camera_param.agcam.yml")
 
 
 def mergedicts(a, b):
+    """Adds to ``a`` the values in ``b`` that it does not define, recursively."""
+
     for key in b:
-        if isinstance(a.get(key), dict) or isinstance(b.get(key), dict):
-            mergedicts(a.get(key, {}), b.get(key, {}))
-        else:
-            a[key] = b[key]
+        if key not in a:
+            a[key] = deepcopy(b[key])  # The defaults are shared by all the cameras.
+        elif isinstance(a[key], dict) and isinstance(b[key], dict):
+            mergedicts(a[key], b[key])
     return a
 
 

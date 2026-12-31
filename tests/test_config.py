@@ -117,7 +117,12 @@ async def test_actor(
 
     for name in CAMERAS[telescope]:
         connection = get_connection(get_camera(actor, name))
-        assert connection.params == {"ReverseY": 1}
+        assert connection.params == {
+            "ReverseY": 1,
+            "BinningHorizontalMode": 1,
+            "BinningVerticalMode": 1,
+            "PixelFormat": "Mono16",
+        }
         assert ("pixel_format", 0x01100007) in connection.calls
         assert connection.gain == 5.0
         assert connection.binning == (1, 1)

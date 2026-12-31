@@ -47,13 +47,16 @@ def test_mergedicts():
     assert mergedicts(camera, default) == expected
 
 
-@bug("The nested defaults are lost if the camera does not have that section (#81)")
 def test_mergedicts_nested_defaults():
     default = {"genicam_params": {"int": {"BinningHorizontalMode": 1}}}
-    assert mergedicts({}, default) == default
+    merged = mergedicts({}, default)
+    assert merged == default
+
+    # The cameras do not share the default values.
+    merged["genicam_params"]["int"]["BinningHorizontalMode"] = 0
+    assert default["genicam_params"]["int"]["BinningHorizontalMode"] == 1
 
 
-@bug("The defaults override the values of the camera (#81)")
 def test_mergedicts_camera_values():
     camera = {"gain": 1.0, "bool": {"ReverseY": False}}
     default = {"gain": 5.0, "bool": {"ReverseY": True}}
