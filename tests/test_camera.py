@@ -444,6 +444,5 @@ async def test_camera_system(camera_system: BlackflyCameraSystem):
     assert camera_system.__version__ == __version__
 
 
-@bug("list_available_cameras() returns the camera objects")
 async def test_list_available_cameras(camera_system: BlackflyCameraSystem):
     assert camera_system.list_available_cameras() == ["east", "west"]

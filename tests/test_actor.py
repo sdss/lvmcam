@@ -20,7 +20,6 @@ from basecam.exceptions import CameraConnectionError
 
 from lvmcam.actor.actor import mergedicts
 
-from .markers import bug
 from .simulator import (
     HEIGHT,
     WIDTH,
@@ -258,10 +257,10 @@ async def test_binning_rejected(actor: MockedLVMCamActor, network: Network):
     await expose(actor, "east 0.1")  # The camera can still be used.
 
 
-@bug("list --available returns the camera objects, which is not a valid reply")
 async def test_list_available(actor: MockedLVMCamActor):
     _, replies = await run(actor, "list --available")
     assert get_values(replies, "error") == []
+    assert get_values(replies, "cameras") == [["east", "west"]]
 
 
 async def test_expose_keywords(actor: MockedLVMCamActor):

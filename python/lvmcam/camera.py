@@ -124,7 +124,9 @@ class BlackflyCameraSystem(CameraSystem):
         )
 
     def list_available_cameras(self):
-        return self.cameras
+        """Returns the names of the cameras that are connected."""
+
+        return [camera.name for camera in self.cameras]
 
     @property
     def __version__(self):

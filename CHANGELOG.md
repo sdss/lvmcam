@@ -25,6 +25,7 @@
 - Set the automatic gain with `gain <camera> 0`, which was ignored. The `GAIN` keyword is then -1, since the value is not known.
 - Read the gain of a single camera with `gain <camera>`, which failed.
 - Fail the `gain` command if there is an unexpected error. Previously it did not finish and the client waited forever.
+- Return the names of the cameras that are connected in `list --available`, which was not a valid reply.
 
 ### ⚙️ Engineering
 
