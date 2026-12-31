@@ -425,12 +425,7 @@ async def test_set_gain(camera: BlackflyCamera):
 async def test_set_gain_out_of_bounds(camera: BlackflyCamera, gain, expected):
     await camera.set_gain(gain)
     assert get_connection(camera).gain == expected
-
-
-@bug("The gain in the header is the requested one and not the one of the camera")
-async def test_set_gain_out_of_bounds_value(camera: BlackflyCamera):
-    await camera.set_gain(99)
-    assert camera.gain == get_connection(camera).gain
+    assert camera.gain == expected  # The value in the header.
 
 
 async def test_not_supported(camera: BlackflyCamera):

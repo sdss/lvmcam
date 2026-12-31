@@ -500,7 +500,8 @@ class BlackflyCamera(
             else:
                 self.cam.set_gain_auto(0)
                 mn, mx = self.cam.get_gain_bounds()
-                self.cam.set_gain(max(min(mx, gain), mn))
+                gain = max(min(mx, gain), mn)
+                self.cam.set_gain(gain)
                 self.gain = gain
 
         except Exception as ex:

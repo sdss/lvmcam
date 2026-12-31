@@ -26,6 +26,7 @@
 - Read the gain of a single camera with `gain <camera>`, which failed.
 - Fail the `gain` command if there is an unexpected error. Previously it did not finish and the client waited forever.
 - Return the names of the cameras that are connected in `list --available`, which was not a valid reply.
+- Use the gain set in the camera in the `GAIN` keyword, instead of the one requested, if it is outside the limits of the camera.
 
 ### ⚙️ Engineering
 
