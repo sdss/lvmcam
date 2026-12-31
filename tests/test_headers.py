@@ -310,11 +310,11 @@ async def test_wcs_telescope(make_actor, test_config: dict[str, Any], telescope:
 
 @pytest.mark.usefixtures("scraper_data")
 async def test_wcs_time(actor: MockedLVMCamActor, mocker: MockerFixture):
-    """The WCS is calculated for the time when the image is written."""
+    """The WCS is calculated for the time of the exposure."""
 
     to_wcs = mocker.spy(Siderostat, "to_wcs")
-    await get_header(actor)
-    assert to_wcs.call_args.kwargs.get("time") is None
+    header = await get_header(actor)
+    assert to_wcs.call_args.kwargs["time"].tai.isot == header["DATE-OBS"]
 
 
 async def test_binning(actor: MockedLVMCamActor):

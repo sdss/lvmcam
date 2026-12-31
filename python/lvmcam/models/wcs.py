@@ -86,6 +86,7 @@ class WCSCards(MacroCard):
             reverse_x,
             reverse_y,
             kmirror,
+            time=exposure.obstime,
             pixsize=exposure.camera.pixsize,
             bin=exposure.camera.binning[0],
             wd=exposure.camera.image_area.wd,
