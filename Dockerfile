@@ -1,4 +1,4 @@
-FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim
+FROM ghcr.io/astral-sh/uv:python3.14-bookworm-slim
 
 ## Get some karma ##
 LABEL org.opencontainers.image.authors="Florian Briegel, briegel@mpia.de"

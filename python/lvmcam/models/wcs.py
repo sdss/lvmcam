@@ -24,7 +24,7 @@ from lvmcam.camera import BlackflyCamera
 
 
 if TYPE_CHECKING:
-    from python.lvmcam.actor.actor import LVMCamActor
+    from lvmcam.actor.actor import LVMCamActor
 
 
 iers.conf.auto_download = False

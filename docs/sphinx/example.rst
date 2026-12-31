@@ -1,7 +1,10 @@
 .. _example:
 
 Example
-========
+=======
+
+.. warning::
+    This page describes versions of ``lvmcam`` previous to 0.4.0. Most of the commands, options, and files that it mentions do not exist any more. See :ref:`actor-commands` for the current commands.
 
 Exposure test with real camera
 -------------------------------

@@ -9,7 +9,7 @@
 import pathlib
 from copy import deepcopy
 
-from typing import Any
+from typing import Any, cast
 
 from astropy.coordinates import EarthLocation
 from astropy.utils.iers import conf
@@ -86,7 +86,9 @@ def get_camera_class(config: dict):
     return LVMCamera
 
 
-class LVMCamActor(BaseCameraActor, AMQPActor):
+# clu.ClickParser.parse_command, inherited by all the actors, does not match the
+# signature in clu.BaseActor.
+class LVMCamActor(BaseCameraActor, AMQPActor):  # ty: ignore[incompatible-method-override]
     """The LVMCam actor."""
 
     def __init__(self, *args, **kwargs):
@@ -149,7 +151,8 @@ class LVMCamActor(BaseCameraActor, AMQPActor):
         """Parses replies from the actor system and updates scraped data."""
 
         scraper_defs: dict[str, dict[str, str]] = self.config["scraper"]
-        if reply.sender not in scraper_defs or len(reply.body) == 0:
+        sender = cast(str, reply.sender)  # A header, which could have other types.
+        if sender not in scraper_defs or len(reply.body) == 0:
             return
 
         # Flatten body of the reply by dot-joining deeper dictionaries.
@@ -173,9 +176,9 @@ class LVMCamActor(BaseCameraActor, AMQPActor):
 
             body.update(new_keys)
 
-        for key in scraper_defs[reply.sender]:
+        for key in scraper_defs[sender]:
             if key in body:
-                scraper_key = scraper_defs[reply.sender][key]
+                scraper_key = scraper_defs[sender][key]
                 self.scraper_data[scraper_key] = body[key]
 
 
