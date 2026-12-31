@@ -30,7 +30,7 @@ Repository = "https://github.com/sdss/lvmcam"
 Documentation = "https://sdss-lvmcam.readthedocs.org"
 
 [project.scripts]
-lvmcam = "lvmcam.__main__:lvmcam"
+lvmcam = "lvmcam.__main__:main"
 
 [dependency-groups]
 dev = [

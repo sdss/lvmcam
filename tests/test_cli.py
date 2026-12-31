@@ -23,8 +23,6 @@ import lvmcam.__main__
 from lvmcam.__main__ import lvmcam as lvmcam_cli
 from lvmcam.__main__ import main
 
-from .markers import bug
-
 
 if TYPE_CHECKING:
     import pathlib
@@ -98,8 +96,11 @@ def test_environment_variables(from_config: Any, monkeypatch: pytest.MonkeyPatch
     assert from_config.call_args.kwargs["url"] == "amqp://test"
 
 
-@bug("The options are not read from the environment when using the lvmcam script")
 def test_environment_script(from_config: Any, monkeypatch: pytest.MonkeyPatch):
+    # Defined in the container. The file in the command line has preference.
+    monkeypatch.setenv("LVMCAM_CONFIG_FILE", "lvm.spec.agcam.yml")
+
     (script,) = entry_points(group="console_scripts", name="lvmcam")
     run_with_url(script.load(), monkeypatch)
     assert from_config.call_args.kwargs["url"] == "amqp://test"
+    assert from_config.call_args.args[0]["actor"]["name"] == "lvm.sci.agcam"
