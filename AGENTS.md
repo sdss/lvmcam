@@ -20,8 +20,9 @@ Keep changes small, correct, and consistent with the existing architecture. Pref
 - `python/lvmcam/models/` — FITS header cards: camera (`camera.py`), GenICam parameters (`genicam.py`), telescope and environment (`scraper.py`), initial WCS (`wcs.py`), and the `PROC` extension, which is a stub that `lvmguider` completes (`proc.py`).
 - `python/lvmcam/etc/` — One configuration file for each telescope, and `lvm.camera_param.agcam.yml`, with the default parameters for all the cameras. The `scraper` section maps the keywords of other actors to the names used in `models/scraper.py` and `models/wcs.py`.
 - `tests/` — `pytest` tests. They run the real code with simulated cameras.
-  - `simulator.py` — A simulated Aravis camera, and the `Network` that connects to them and can make them fail.
-  - `conftest.py` — The fixtures. If Aravis is not installed it is replaced with a mock when `lvmcam` is imported.
+  - `simulator.py` — A simulated Aravis camera, which records what is sent to it, and the `Network` that connects to the cameras and can make them fail (errors, timeouts, empty buffers, settings that are rejected, or cameras that are offline). Also helpers to command the actor (`run`, `expose`).
+  - `conftest.py` — The fixtures. For all the tests, they replace Aravis with the simulation (`network`), block any other connection, and make `asyncio.sleep` advance the time of the event loop without waiting (`sleeps`). `actor` is an actor with the cameras in `config.yaml`, and `make_actor` creates one with another configuration.
+  - `markers.py` — `bug("reason")` marks a test that describes the correct behaviour but that fails due to a known bug. List them with `uv run pytest tests/ -rx`, and see why they fail with `--runxfail`.
 - `docs/sphinx/` — Sphinx documentation. `example.rst` and part of `structure.rst` describe versions previous to 0.4.0.
 - `Dockerfile`, `docker-entrypoint.sh` — Image used to deploy the actor. It installs the versions in `uv.lock`, and Aravis from Debian Bookworm.
 - `pyproject.toml` — Package configuration, dependencies, and `ruff`, `ty`, and `pytest` settings. Dependencies are managed with `uv` (`uv.lock`).
@@ -41,6 +42,7 @@ Keep changes small, correct, and consistent with the existing architecture. Pref
 - Add or update tests for any bug fix or feature change that affects runtime behaviour. Tests must not require Aravis, RabbitMQ, or any hardware.
 - New and changed code should aim for full test coverage. This is not a blocking requirement, but uncovered lines in a change should be the exception, and the overall coverage should not decrease.
 - Keep tests fast and independent of each other. Mock long waits.
+- When fixing a bug that has a test marked with `bug()`, remove the mark. The mark is strict, so the test fails if the bug is fixed and the mark remains. The other tests describe the current behaviour: if a change breaks one, decide whether the change in behaviour is intended, and call it out.
 - The tests follow the same formatting, linting, and type checking rules as the package. Do not exclude `tests/` from `ruff` or `ty`.
 - Match the surrounding style and naming conventions of the file being edited.
 - New Python files start with the same header as the existing files, followed by `from __future__ import annotations`.

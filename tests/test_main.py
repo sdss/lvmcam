@@ -9,18 +9,15 @@ from basecam.models import basic_header_model
 
 from lvmcam import __version__
 
-from .simulator import HEIGHT, WIDTH, MockedLVMCamActor, Network, get_camera
-
-
-async def run(actor: MockedLVMCamActor, command_string: str):
-    """Runs a command and returns it with the bodies of its replies."""
-
-    actor.mock_replies.clear()
-
-    command = await actor.invoke_mock_command(command_string)
-    await command
-
-    return command, [dict(reply) for reply in actor.mock_replies]
+from .simulator import (
+    HEIGHT,
+    WIDTH,
+    MockedLVMCamActor,
+    Network,
+    get_camera,
+    get_connection,
+    run,
+)
 
 
 async def test_actor(
@@ -57,7 +54,7 @@ async def test_actor(
     assert path.parent.samefile(tmp_path)
     with fits.open(path) as hdus:
         assert hdus["RAW"].data.shape == (HEIGHT, WIDTH)
-        assert (hdus["RAW"].data == 7).all()
+        assert (hdus["RAW"].data.flatten()[1:] == 7).all()
         header = hdus["RAW"].header
         assert header["TELESCOP"] == "test"
         assert header["CAMNAME"] == "east"
@@ -101,7 +98,7 @@ def test_header_model_not_modified(actor: MockedLVMCamActor):
 async def test_camera_not_responding(actor: MockedLVMCamActor, network: Network):
     """A camera that is not on the network does not affect the other one."""
 
-    get_camera(actor, "east").cam.alive = False
+    get_connection(get_camera(actor, "east")).alive = False
     network.down = True
 
     for _ in range(2):

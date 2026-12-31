@@ -21,7 +21,7 @@ Quick Start
 
 .. code-block:: console
 
-  $ sudo apt install pkg-config libcairo2-dev libgirepository1.0-dev gir1.2-aravis-0.8
+  $ sudo apt install pkg-config python3-dev libcairo2-dev libgirepository1.0-dev gir1.2-aravis-0.8
 
 Clone the repository and install the package with `uv <https://docs.astral.sh/uv/>`__.
 

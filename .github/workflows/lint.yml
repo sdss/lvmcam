@@ -20,6 +20,8 @@ jobs:
 
     env:
       UV_PYTHON: '3.12'
+      # The Python in the system may not have the headers to compile PyGObject.
+      UV_PYTHON_PREFERENCE: only-managed
 
     steps:
       - uses: actions/checkout@v7

@@ -34,6 +34,8 @@ jobs:
 
     env:
       UV_PYTHON: ${{ matrix.python-version }}
+      # The Python in the system may not have the headers to compile PyGObject.
+      UV_PYTHON_PREFERENCE: only-managed
 
     steps:
       - uses: actions/checkout@v7

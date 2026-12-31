@@ -4,16 +4,18 @@
 
 ### 💥 Breaking changes
 
-- Require Python 3.12+.
+- [#83](https://github.com/sdss/lvmcam/pull/83): Require Python 3.12+.
 
 ### ⚙️ Engineering
 
-- Add `AGENTS.md` with instructions for AI agents and developers.
-- Unpin `numpy`, now 2.3.5 in the Docker image, and allow any version of `pygobject` older than 3.52, which is not compatible with Debian Bookworm.
-- Check the types with `ty`, and run the tests in CI in Python 3.12 and 3.13.
-- Update the workflows. The Docker image is also built for branches with a `/` in the name.
-- Fix the documentation build, and update the installation and development instructions.
-- Use the same format for all the releases in the changelog.
+- [#83](https://github.com/sdss/lvmcam/pull/83):
+  - Add `AGENTS.md` with instructions for AI agents and developers.
+  - Unpin `numpy`, now 2.3.5 in the Docker image, and allow any version of `pygobject` older than 3.52, which is not compatible with Debian Bookworm.
+  - Check the types with `ty`, and run the tests in CI in Python 3.12 and 3.13.
+  - Add tests for the actor, the cameras, the headers, the configuration files, and the CLI. The known bugs are marked as expected failures.
+  - Update the workflows. The Docker image is also built for branches with a `/` in the name.
+  - Fix the documentation build, and update the installation and development instructions.
+  - Use the same format for all the releases in the changelog.
 
 
 ## 1.2.0 - December 27, 2026

@@ -12,7 +12,7 @@ Auto-guider (AG) camera control actor for the SDSS-V Local Volume Mapper (LVM).
 `lvmcam` uses the [Aravis](https://github.com/AravisProject/aravis) 0.8 library, with its GObject introspection data, to communicate with the cameras. In Debian or Ubuntu
 
 ```console
-sudo apt install pkg-config libcairo2-dev libgirepository1.0-dev gir1.2-aravis-0.8
+sudo apt install pkg-config python3-dev libcairo2-dev libgirepository1.0-dev gir1.2-aravis-0.8
 pip install sdss-lvmcam
 ```
 
