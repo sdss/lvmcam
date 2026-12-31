@@ -289,16 +289,7 @@ def get_expected_wcs(name: str, kmirror: Kmirror | None) -> numpy.ndarray:
 
 
 @pytest.mark.usefixtures("fixed_time")
-@pytest.mark.parametrize(
-    "telescope",
-    [
-        "sci",
-        pytest.param(
-            "spec",
-            marks=bug("The WCS of the spec telescope includes a K-mirror"),
-        ),
-    ],
-)
+@pytest.mark.parametrize("telescope", ["sci", "spec"])
 async def test_wcs_telescope(make_actor, test_config: dict[str, Any], telescope: str):
     """The spec telescope does not have a K-mirror."""
 

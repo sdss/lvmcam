@@ -73,6 +73,9 @@ class WCSCards(MacroCard):
         dec_d = actor.scraper_data.get("dec_d", 90.0)
         target = Target(astropy.coordinates.SkyCoord(ra=ra_d, dec=dec_d, unit="deg"))
 
+        # The spec telescope does not have a K-mirror.
+        kmirror = None if exposure.camera.telescope == "spec" else self.kmirror
+
         wcs = self.sidereostat.to_wcs(
             self.site,
             target,
@@ -82,7 +85,7 @@ class WCSCards(MacroCard):
             actor.name + " " + exposure.camera.name,
             reverse_x,
             reverse_y,
-            self.kmirror,
+            kmirror,
             pixsize=exposure.camera.pixsize,
             bin=exposure.camera.binning[0],
             wd=exposure.camera.image_area.wd,

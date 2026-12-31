@@ -17,6 +17,7 @@
 - Wait up to 10 seconds, instead of 3, for a camera to reconnect after a failed exposure. Previously it timed out before trying to set the binning for a second time.
 - Set `DATE-OBS` immediately before each acquisition. Previously it was the time of the first attempt if the camera returned an empty buffer and the exposure was repeated. In the other images it is about 0.1 seconds later than before.
 - Read the temperature and humidity of `skyw` from `lvm.skyw.telemetry`. Previously the headers had the values of `skye`.
+- Do not include a K-mirror in the initial WCS of the `spec` telescope, which does not have one. Previously the parity and the rotation were wrong.
 
 ### ⚙️ Engineering
 
