@@ -153,7 +153,6 @@ async def test_reconnect_disconnect_fails_warning(
     assert any(text in value for value in get_values(replies, "text"))
 
 
-@bug("The camera is not reconnected if it fails to disconnect, but it is reported so")
 async def test_reconnect_disconnect_fails(
     actor: MockedLVMCamActor,
     mocker: MockerFixture,

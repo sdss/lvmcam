@@ -60,7 +60,15 @@ async def reconnect(command: LVMCamCommand):
                 )
 
         try:
-            cam = await camera_system.add_camera(name=camera_name, actor=command.actor)
+            cam = camera_system.get_camera(camera_name)
+            if cam:
+                # It could not be disconnected, and add_camera would return it as is.
+                await cam.connect(force=True)
+            else:
+                cam = await camera_system.add_camera(
+                    name=camera_name,
+                    actor=command.actor,
+                )
             command.info(f"Camera {camera_name} connected")
 
             cam.fits_model.context.update({"__actor__": command.actor})

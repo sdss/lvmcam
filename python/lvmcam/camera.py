@@ -201,6 +201,8 @@ class BlackflyCamera(
 
         self.logger.debug(f"{ip}")
 
+        # Release the previous connection, if any, or the camera rejects the new one.
+        self.cam = None
         self.cam = Aravis.Camera.new(ip)
         self.cam_type = self.cam.get_model_name()
         self.logger.debug(f"{self.cam_type}")
