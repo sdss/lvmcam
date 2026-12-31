@@ -165,10 +165,8 @@ async def test_scraper_cards_defaults(actor: MockedLVMCamActor):
 
     header = await get_header(actor)
 
-    # These cannot be distinguished from real values.
-    assert (header["DEC"], header["ALT"], header["AZ"]) == (90.0, 0.0, 90.0)
-
-    for key in ["RA", "FIELDROT", "KMIRDROT", "KMIRSTEP", "FOCUSDT", "BENTEMPI"]:
+    keys = ["RA", "DEC", "ALT", "AZ", "FIELDROT", "KMIRDROT", "KMIRSTEP", "FOCUSDT"]
+    for key in [*keys, "BENTEMPI"]:
         assert header[key] == -999.0
 
 

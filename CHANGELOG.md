@@ -30,6 +30,7 @@
 - Set `AIRMASS` to -999 if the altitude of the telescope is not known, or is not above the horizon. Previously it was 1.6e16 or a negative value.
 - Allow cameras without `flen` in the configuration, which failed with a division by zero. `PIXSCALE` is then -999.
 - Read the options from the `LVMCAM_*` environment variables (for example, `LVMCAM_RMQ_URL`) also when using the `lvmcam` script, and not only with `python -m lvmcam`.
+- Set `DEC`, `ALT`, and `AZ` to -999 if they are not known. Previously they were 90, 0, and 90, which could be real values.
 
 ### ⚙️ Engineering
 

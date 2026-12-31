@@ -28,7 +28,7 @@ class ScraperParamCards(MacroCard):
 
         ra_h = actor.scraper_data.get("ra_h", -999.0)
         ra_d = -999.0 if ra_h < 0 else ra_h * 15
-        alt_d = actor.scraper_data.get("alt_d", 0.0)
+        alt_d = actor.scraper_data.get("alt_d", -999.0)
 
         # The airmass is not defined at the horizon, or if the altitude is not known.
         airmass = -999.0
@@ -43,7 +43,7 @@ class ScraperParamCards(MacroCard):
             ),
             (
                 "DEC",
-                round(actor.scraper_data.get("dec_d", 90.0), 6),
+                round(actor.scraper_data.get("dec_d", -999.0), 6),
                 "[deg] Telescope Declination",
             ),
             (
@@ -53,7 +53,7 @@ class ScraperParamCards(MacroCard):
             ),
             (
                 "AZ",
-                round(actor.scraper_data.get("az_d", 90.0), 6),
+                round(actor.scraper_data.get("az_d", -999.0), 6),
                 "[deg] Telescope Azimuth",
             ),
             (
