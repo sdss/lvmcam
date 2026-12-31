@@ -416,7 +416,8 @@ class BlackflyCamera(
 
         try:
             await asyncio.wait_for(self.disconnect(), timeout=3)
-            await asyncio.wait_for(self.connect(force=True), timeout=3)
+            # _connect_internal waits 5 seconds if the camera rejects the binning.
+            await asyncio.wait_for(self.connect(force=True), timeout=10)
         finally:
             # basecam rejects the commands that include a camera that is not connected,
             # also for the other cameras. Keep this one available even if it could not

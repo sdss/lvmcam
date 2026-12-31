@@ -218,7 +218,6 @@ async def test_connect_retries_binning(
     assert sleeps == [5.0]
 
 
-@bug("reconnect() times out before the binning is tried again after 5 seconds")
 async def test_reconnect_retries_binning(camera: BlackflyCamera, mocker: MockerFixture):
     set_region = FakeAravisCamera.set_region
     errors: list[Exception | None] = [RuntimeError("busy"), None, None]
