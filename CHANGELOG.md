@@ -10,6 +10,10 @@
 
 - [#85](https://github.com/sdss/lvmcam/pull/85): Compress the images with `GZIP_2` instead of `RICE_1`, which reduces their size by about 46%. The compression is lossless and the images are read in the same way, but writing them needs more CPU (about 0.5 seconds per image). The CPU limit of the containers must be increased before deploying this version.
 
+### 🔧 Fixed
+
+- Report the camera as `idle` if an exposure fails after reading the camera, for example because the image cannot be written.
+
 ### ⚙️ Engineering
 
 - [#83](https://github.com/sdss/lvmcam/pull/83):

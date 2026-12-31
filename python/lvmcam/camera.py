@@ -366,10 +366,12 @@ class BlackflyCamera(
         self.temperature = await self.get_temperature()
 
     async def expose(self, *args, **kwargs):
-        exposure = await super().expose(*args, **kwargs)
-        self.camera_state = "idle"
-
-        return exposure
+        try:
+            return await super().expose(*args, **kwargs)
+        finally:
+            # Also if the image cannot be written. lvmgort waits for the camera to be
+            # idle before reconnecting it.
+            self.camera_state = "idle"
 
     async def _expose_internal(self, exposure, **kwargs):
         """Read a single full frame and store in a FITS file.

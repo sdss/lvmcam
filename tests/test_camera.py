@@ -320,7 +320,6 @@ async def test_expose_state(camera: BlackflyCamera, mocker: MockerFixture):
     assert camera.get_status(update=True)["camera_state"] == "idle"
 
 
-@bug("camera_state is not reset to idle if the image cannot be written")
 async def test_expose_state_write_fails(camera: BlackflyCamera, mocker: MockerFixture):
     mocker.patch("basecam.exposure.Exposure.write", side_effect=OSError("Disk full"))
 
