@@ -32,6 +32,7 @@
 - Read the options from the `LVMCAM_*` environment variables (for example, `LVMCAM_RMQ_URL`) also when using the `lvmcam` script, and not only with `python -m lvmcam`.
 - Set `DEC`, `ALT`, and `AZ` to -999 if they are not known. Previously they were 90, 0, and 90, which could be real values.
 - Calculate the initial WCS for the time of the start of the exposure, instead of the time when the image is written.
+- Keep the image if the temperature of the camera cannot be read. `CAMTEMP` is then -999. Previously the image was discarded, and the exposure repeated after reconnecting the camera.
 
 ### ⚙️ Engineering
 

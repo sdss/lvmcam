@@ -396,11 +396,16 @@ async def test_expose_timeout(camera: BlackflyCamera, network: Network):
 
 
 async def test_expose_without_temperature(camera: BlackflyCamera, network: Network):
-    """The image is discarded and repeated if the temperature cannot be read."""
+    """The image is not discarded if the temperature cannot be read."""
 
-    get_connection(camera).get_float = lambda name: 1 / 0
-    await camera.expose(0.1)
-    assert len(network.acquisitions) == 2
+    connection = get_connection(camera)
+    connection.get_float = lambda name: 1 / 0
+
+    exposure = await camera.expose(0.1)
+    assert exposure.data is not None
+    assert len(network.acquisitions) == 1
+    assert get_connection(camera) is connection
+    assert camera.temperature == -999.0
 
 
 async def test_reconnect_keeps_connected(camera: BlackflyCamera, network: Network):

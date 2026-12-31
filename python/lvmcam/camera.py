@@ -382,7 +382,13 @@ class BlackflyCamera(
             dtype=numpy.uint16,
             shape=(self.image_area.ht, self.image_area.wd),
         )
-        self.temperature = await self.get_temperature()
+
+        try:
+            self.temperature = await self.get_temperature()
+        except Exception as err:
+            # The image is good. Do not discard it, or it would be exposed again.
+            self.logger.warning(f"Failed to read the temperature: {err}")
+            self.temperature = -999.0
 
     async def expose(self, *args, **kwargs):
         try:
