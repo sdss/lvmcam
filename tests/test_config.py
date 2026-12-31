@@ -24,7 +24,6 @@ import lvmcam
 from lvmcam.actor.actor import get_camera_class
 from lvmcam.models import scraper, wcs
 
-from .markers import bug
 from .simulator import Network, get_camera, get_connection, run
 
 
@@ -80,18 +79,7 @@ def test_filename(telescope: str, monkeypatch: pytest.MonkeyPatch):
     assert str(path) == f"{directory}/lvm.{telescope}.agcam.east_00000012.fits"
 
 
-@pytest.mark.parametrize(
-    "telescope",
-    [
-        "sci",
-        "skye",
-        pytest.param(
-            "skyw",
-            marks=bug("The telemetry of skyw is read from the sensors of skye"),
-        ),
-        "spec",
-    ],
-)
+@pytest.mark.parametrize("telescope", CAMERAS)
 def test_scraper_actors(telescope: str):
     """The values in the header are those of the telescope of the camera."""
 
