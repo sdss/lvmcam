@@ -217,7 +217,6 @@ async def test_gain_get_one_camera(actor: MockedLVMCamActor):
     assert {"east": {"gain": 5.0}} in replies
 
 
-@bug("The command succeeds, with the new gain, if the camera rejects it")
 async def test_gain_rejected(actor: MockedLVMCamActor, network: Network):
     network.fail_settings = {"gain"}
     command, _ = await run(actor, "gain east 3")

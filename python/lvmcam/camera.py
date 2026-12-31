@@ -230,7 +230,7 @@ class BlackflyCamera(
 
         # search for an optional gain key in the arguments
         # todo: one could interpret gain=0 here as to call set_gain_auto(ARV_AUTO_ON)
-        await self.set_gain(self.camera_params.get("gain", 0))
+        await self._try_setting(self.set_gain, self.camera_params.get("gain", 0))
 
         # search for an optional x and y binning factor,
         # fullframe image area will be set automatically with the binning.
@@ -501,7 +501,7 @@ class BlackflyCamera(
                 self.gain = gain
 
         except Exception as ex:
-            self.logger.error(f"failed to set gain: {gain} {ex}")
+            raise CameraError(f"failed to set gain: {gain} {ex}")
 
     async def _get_gain_internal(self):
         """Internal method to get the gain."""

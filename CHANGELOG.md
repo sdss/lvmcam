@@ -20,7 +20,7 @@
 - Do not include a K-mirror in the initial WCS of the `spec` telescope, which does not have one. Previously the parity and the rotation were wrong.
 - Merge the default parameters of the cameras correctly (see [#81](https://github.com/sdss/lvmcam/issues/81)). The values in the configuration of a camera are not replaced with the defaults, and the default binning modes and `PixelFormat` are now sent to the cameras. This must be tested with the real cameras before deploying this version.
 - Reconnect a camera with `reconnect` also if it fails to disconnect. Previously it was reported as connected but it was not reconnected.
-- Fail the `binning` command if a camera rejects the new value.
+- Fail the `binning` and `gain` commands if a camera rejects the new value.
 
 ### ⚙️ Engineering
 

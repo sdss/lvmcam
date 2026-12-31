@@ -206,7 +206,7 @@ async def test_connect_retries_binning(
     assert sleeps == [5.0]
 
 
-@pytest.mark.parametrize("setting", ["binning"])
+@pytest.mark.parametrize("setting", ["binning", "gain"])
 async def test_connect_setting_rejected(
     camera_system: BlackflyCameraSystem,
     network: Network,
