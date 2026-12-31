@@ -180,8 +180,9 @@ async def test_gain_set(actor: MockedLVMCamActor):
 
 
 async def test_gain_bad_camera(actor: MockedLVMCamActor):
-    command, _ = await run(actor, "gain center 3")
-    assert command.status.did_fail
+    for args in ["center 3", "center", "east 2.5"]:
+        command, _ = await run(actor, f"gain {args}")
+        assert command.status.did_fail
 
 
 async def test_gain_fails(actor: MockedLVMCamActor, mocker: MockerFixture):
@@ -209,11 +210,14 @@ async def test_gain_zero(actor: MockedLVMCamActor):
     assert get_camera(actor, "east").gain == -1  # Not the previous one.
 
 
-@bug("The gain of a single camera cannot be read, its name is taken as the gain")
 async def test_gain_get_one_camera(actor: MockedLVMCamActor):
     command, replies = await run(actor, "gain east")
     assert command.status.did_succeed
     assert {"east": {"gain": 5.0}} in replies
+
+    command, replies = await run(actor, "gain east west")
+    assert command.status.did_succeed
+    assert {"east": {"gain": 5.0}, "west": {"gain": 5.0}} in replies
 
 
 async def test_gain_rejected(actor: MockedLVMCamActor, network: Network):

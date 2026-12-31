@@ -19,7 +19,7 @@ __all__ = ["gain"]
 
 @camera_parser.command()
 @click.argument("CAMERAS", nargs=-1, type=str, required=False)
-@click.argument("GAIN", nargs=1, type=int, required=False)
+@click.argument("GAIN", nargs=1, type=str, required=False)
 async def gain(command, cameras, gain):
     """Controls the camera gain.
 
@@ -27,6 +27,14 @@ async def gain(command, cameras, gain):
     the camera adjust the gain automatically.
 
     """
+
+    # The last argument is always parsed as the gain, but it can be a camera.
+    if gain is not None:
+        try:
+            gain = int(gain)
+        except ValueError:
+            cameras = (*cameras, gain)
+            gain = None
 
     try:
         cameras = get_cameras(command, cameras=cameras, fail_command=True)

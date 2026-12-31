@@ -23,6 +23,7 @@
 - Fail the `binning` and `gain` commands if a camera rejects the new value.
 - Report the gain read from the camera in the `gain` command, instead of the value in the configuration.
 - Set the automatic gain with `gain <camera> 0`, which was ignored. The `GAIN` keyword is then -1, since the value is not known.
+- Read the gain of a single camera with `gain <camera>`, which failed.
 
 ### ⚙️ Engineering
 
