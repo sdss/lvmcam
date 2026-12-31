@@ -63,6 +63,7 @@ async def test_actor(
         assert hdus["PROC"].header["WCSMODE"] == "none"
     with fits.open(path, disable_image_compression=True) as hdus:
         assert "CHECKSUM" in hdus["RAW"].header
+        assert hdus["RAW"].header["ZCMPTYPE"] == "GZIP_2"
 
     # Fail the initial exposure and the one after reconnecting the camera.
     network.fail_acquisitions = 2
