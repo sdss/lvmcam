@@ -75,4 +75,6 @@ async def reconnect(command: LVMCamCommand):
         except Exception as ex:
             command.error(f"Camera {camera_name} failed connecting: {ex}")
 
+    # Do not fail if a camera could not be connected. lvmgort needs the command to
+    # succeed to read the error keyword, and to know if a camera is locked.
     return command.finish()

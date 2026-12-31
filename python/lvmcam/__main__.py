@@ -41,7 +41,11 @@ from lvmcam.actor.actor import LVMCamActor
 )
 @click.pass_context
 def lvmcam(ctx, config_file: str, rmq_url: str | None = None, verbose: bool = False):
-    """LVM AG camera actor."""
+    """LVM AG camera actor.
+
+    CONFIG_FILE is the path to the configuration file. Relative paths are always
+    relative to the etc directory of the package, and not to the current directory.
+    """
 
     ctx.obj = {
         "verbose": verbose,
