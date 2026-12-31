@@ -3,8 +3,7 @@ lvmcam's documentation
 ======================
 This is the documentation for the SDSS Python product lvmcam. The current version is |lvmcam_version|.
 
-.. image:: https://img.shields.io/badge/python->3.8-blue
-    :target: https://gitlab.com/group-name/project-name/commits/master
+.. image:: https://img.shields.io/badge/python-%3E=3.12-blue
     :alt: Versions
 
 .. image:: https://github.com/sdss/lvmcam/actions/workflows/test.yml/badge.svg
@@ -15,96 +14,38 @@ This is the documentation for the SDSS Python product lvmcam. The current versio
     :target: https://sdss-lvmcam.readthedocs.io/en/latest/?badge=latest
     :alt: Documentation Status
 
-.. image:: https://codecov.io/gh/sdss/lvmcam/branch/main/graph/badge.svg
-    :target: https://codecov.io/gh/sdss/lvmcam
-    :alt: codecov
-
 Quick Start
 -----------
 
-Clone the repository.
+``lvmcam`` uses the `Aravis <https://github.com/AravisProject/aravis>`__ 0.8 library to communicate with the cameras. In Debian or Ubuntu, install it with
+
+.. code-block:: console
+
+  $ sudo apt install pkg-config libcairo2-dev libgirepository1.0-dev gir1.2-aravis-0.8
+
+Clone the repository and install the package with `uv <https://docs.astral.sh/uv/>`__.
 
 .. code-block:: console
 
   $ git clone https://github.com/sdss/lvmcam
-  $ cd lvmcam 
+  $ cd lvmcam
+  $ uv sync
 
-Run install script. 
-
-.. code-block:: console
-
-  $ $SHELL install.sh
-
-Install pyenv by using pyenv installer.
+Start the actor with one of the configuration files in ``python/lvmcam/etc``, or the absolute path to another one. This connects to the cameras and to the RabbitMQ server defined in the file.
 
 .. code-block:: console
 
-  $ curl https://pyenv.run | bash
+  $ uv run lvmcam lvm.sci.agcam.yml start --debug
 
-You should add the code below to ``~/.bashrc`` or ``~/.zshrc`` by using your preferred editor.
-
-.. code-block::
-
-  # pyenv
-  export PYENV_ROOT="$HOME/.pyenv"
-  export PATH="$PYENV_ROOT/bin:$PATH"
-  eval "$(pyenv init -)"
-  eval "$(pyenv init --path)"
-  eval "$(pyenv virtualenv-init -)"
-
-Set the python 3.8+ virtual environment.
-
-.. code-block:: console 
-
-  $ pyenv install 3.8.12
-  $ pyenv virtualenv 3.8.12 lvmcam-with-3.8.12
-  $ pyenv local lvmcam-with-3.8.12
-
-Install poetry and dependencies.
-
-.. code-block:: console
-
-  $ pip install --upgrade pip
-  $ pip install poetry
-  $ poetry install
-
-Start lvmcam actor.
-
-.. code-block:: console
-
-  $ poetry run container_start --kill --name=lvm.cam
-
-In another terminal, type ``clu`` and ``lvm.cam ping`` for test.
+In another terminal, use ``clu`` to send commands to the actor.
 
 .. code-block:: console
 
   $ clu
-  lvm.cam ping
-      07:41:22.636 lvm.cam > 
-      07:41:22.645 lvm.cam : {
-          "text": "Pong."
-          }
+  lvm.sci.agcam ping
+  lvm.sci.agcam expose east west 5
 
-If errors occur when running ``$ poetry run ...``, run a command below to check whether there are some lvmcam containers.
-
-.. code-block:: console
-
-  $ podman ps -a
-
-If there are some containers, run a command below to delete a specific container.
-
-.. code-block:: console
-
-  $ podman rm -f <CONTAINER ID>
-
-If the error similar to below occurs, check whether ``python/lvmcam/etc/<ActorName>.yml`` is empty.
-
-.. code-block:: console
-
-  TypeError: __init__() missing 1 required positional argument: 'name'
-
-  All children are gone. Parent is exiting...
-
+See :ref:`actor-commands` for the list of commands.
 
 .. toctree::
   :caption: Reference

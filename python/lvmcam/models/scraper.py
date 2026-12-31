@@ -17,7 +17,7 @@ from lvmcam.camera import BlackflyCamera
 
 
 if TYPE_CHECKING:
-    from python.lvmcam.actor import LVMCamActor
+    from lvmcam.actor import LVMCamActor
 
 
 class ScraperParamCards(MacroCard):

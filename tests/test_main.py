@@ -4,15 +4,15 @@ import asyncio
 import pathlib
 
 from astropy.io import fits
-from lvmcam import __version__
-from lvmcam.actor import LVMCamActor
 
 from basecam.models import basic_header_model
 
-from .simulator import HEIGHT, WIDTH, Network
+from lvmcam import __version__
+
+from .simulator import HEIGHT, WIDTH, MockedLVMCamActor, Network, get_camera
 
 
-async def run(actor: LVMCamActor, command_string: str):
+async def run(actor: MockedLVMCamActor, command_string: str):
     """Runs a command and returns it with the bodies of its replies."""
 
     actor.mock_replies.clear()
@@ -23,7 +23,9 @@ async def run(actor: LVMCamActor, command_string: str):
     return command, [dict(reply) for reply in actor.mock_replies]
 
 
-async def test_actor(actor: LVMCamActor, network: Network, tmp_path: pathlib.Path):
+async def test_actor(
+    actor: MockedLVMCamActor, network: Network, tmp_path: pathlib.Path
+):
     command, replies = await run(actor, "--help")
     assert command.status.did_succeed
     assert any("help" in reply for reply in replies)
@@ -80,7 +82,7 @@ async def test_actor(actor: LVMCamActor, network: Network, tmp_path: pathlib.Pat
     assert command.status.did_succeed
 
 
-async def test_header_nan(actor: LVMCamActor):
+async def test_header_nan(actor: MockedLVMCamActor):
     """The image is written even if a scraped value is not available."""
 
     actor.scraper_data["bentempi"] = float("nan")
@@ -92,14 +94,14 @@ async def test_header_nan(actor: LVMCamActor):
     assert fits.getheader(path[0], "RAW")["BENTEMPI"] == "nan"
 
 
-def test_header_model_not_modified(actor: LVMCamActor):
+def test_header_model_not_modified(actor: MockedLVMCamActor):
     assert "TELESCOP" not in [row[0] for row in basic_header_model.describe()]
 
 
-async def test_camera_not_responding(actor: LVMCamActor, network: Network):
+async def test_camera_not_responding(actor: MockedLVMCamActor, network: Network):
     """A camera that is not on the network does not affect the other one."""
 
-    actor.camera_system.get_camera("east").cam.alive = False
+    get_camera(actor, "east").cam.alive = False
     network.down = True
 
     for _ in range(2):
@@ -119,7 +121,7 @@ async def test_camera_not_responding(actor: LVMCamActor, network: Network):
     assert command.status.did_succeed
 
 
-async def test_mixin_commands(actor: LVMCamActor):
+async def test_mixin_commands(actor: MockedLVMCamActor):
     command, replies = await run(actor, "temperature")
     assert command.status.did_succeed
     assert {"temperature": {"camera": "west", "ccd_temp": 21.5}} in replies
@@ -135,10 +137,10 @@ async def test_mixin_commands(actor: LVMCamActor):
     assert command.status.did_fail
 
 
-async def test_get_gain(actor: LVMCamActor, mocker):
+async def test_get_gain(actor: MockedLVMCamActor, mocker):
     """Reading the gain does not set the gain of the first camera in the others."""
 
-    west = actor.camera_system.get_camera("west")
+    west = get_camera(actor, "west")
     west.camera_params["gain"] = 2
     set_gain = mocker.spy(west, "set_gain")
 

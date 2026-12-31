@@ -1,0 +1,58 @@
+name: Test
+
+on:
+  push:
+    branches: [ main ]
+    paths-ignore: &paths-ignore
+      - '**.md'
+      - 'docs/**'
+      - '.github/workflows/docker.yml'
+      - '.github/workflows/lint.yml'
+      - '.github/workflows/release.yml'
+      - '.gitignore'
+      - '.readthedocs.yml'
+      - 'CODEOWNERS'
+      - 'noxfile.py'
+  pull_request:
+    branches: [ main ]
+    paths-ignore: *paths-ignore
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test
+
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.12', '3.13']
+
+    env:
+      UV_PYTHON: ${{ matrix.python-version }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      # PyGObject does not provide wheels and has to be compiled.
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libcairo2-dev libgirepository1.0-dev
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+
+      - name: Install package
+        run: |
+          uv sync --locked
+
+      - name: Test with pytest
+        run: |
+          uv run --no-sync pytest tests/

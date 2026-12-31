@@ -24,13 +24,13 @@ try:
 except ValueError:
     # Aravis is not installed. The tests do not connect to real cameras.
     gi.require_version = mock.MagicMock()
-    gi.repository.Aravis = mock.MagicMock()
-
-from lvmcam.actor import LVMCamActor
+    setattr(gi.repository, "Aravis", mock.MagicMock())
 
 import clu.testing
 from clu.actor import AMQPBaseActor
 from sdsstools import read_yaml_file
+
+from lvmcam.actor import LVMCamActor
 
 from .simulator import Network
 

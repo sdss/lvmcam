@@ -8,27 +8,42 @@ on:
     paths-ignore:
       - 'docs/**'
 
+permissions:
+  contents: read
+
 jobs:
   lint:
     name: Lint
 
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    env:
+      UV_PYTHON: '3.12'
 
     steps:
-      - uses: actions/checkout@v4.2.2
+      - uses: actions/checkout@v7
+
+      # PyGObject does not provide wheels and has to be compiled.
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libcairo2-dev libgirepository1.0-dev
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v5.3.1
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
 
-      - name: Set up Python
-        uses: actions/setup-python@v5.4.0
-        with:
-          python-version: '3.13'
+      - name: Install package
+        run: |
+          uv sync --locked
 
       - name: Lint with ruff
         run: |
-          uv tool install ruff
-          ruff check python/ tests/
-          ruff format --check python/ tests/
+          uv run --no-sync ruff check .
+          uv run --no-sync ruff format --check .
+
+      - name: Type check with ty
+        run: |
+          uv run --no-sync ty check

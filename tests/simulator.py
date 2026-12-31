@@ -12,10 +12,32 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
+from typing import TYPE_CHECKING, Any, cast
+
 import numpy
+
+from lvmcam.actor import LVMCamActor
+from lvmcam.camera import BlackflyCamera
+
+
+if TYPE_CHECKING:
+    from clu.testing import MockReplyList
 
 
 WIDTH, HEIGHT = 16, 10
+
+
+class MockedLVMCamActor(LVMCamActor):
+    """The type of the actor after calling `clu.testing.setup_test_actor`."""
+
+    invoke_mock_command: Any
+    mock_replies: MockReplyList
+
+
+def get_camera(actor: LVMCamActor, name: str) -> BlackflyCamera:
+    """Returns a camera of the actor."""
+
+    return cast(BlackflyCamera, actor.camera_system.get_camera(name))
 
 
 class FakeAravisCamera:

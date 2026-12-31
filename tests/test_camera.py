@@ -11,10 +11,11 @@
 from __future__ import annotations
 
 import pytest
-from lvmcam.actor.commands.reconnect import reconnect
-from lvmcam.camera import BlackflyCamera, BlackflyCameraSystem
 
 from basecam import ExposureError
+
+from lvmcam.actor.commands.reconnect import reconnect
+from lvmcam.camera import BlackflyCamera, BlackflyCameraSystem
 
 from .simulator import HEIGHT, WIDTH, Network
 
@@ -114,6 +115,7 @@ async def test_reconnect_command(camera_system, network: Network, mocker):
 
     command = mocker.MagicMock()
     command.actor.camera_system = camera_system
+    assert reconnect.callback
     await reconnect.callback(command)
 
     command.error.assert_not_called()
